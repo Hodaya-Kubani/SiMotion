@@ -2,7 +2,11 @@
   "name": "simotion",
   "version": "0.1.0",
   "description": "Fullstack geographic scenario simulation platform for creating, managing, and running real-time map scenarios.",
-  "scripts": {},
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Hodaya-Kubani/SiMotion.git"
@@ -19,5 +23,14 @@
   ],
   "engines": {
     "node": ">=24 <25"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
   }
 }
