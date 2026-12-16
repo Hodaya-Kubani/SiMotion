@@ -1,0 +1,23 @@
+{
+  "name": "simotion",
+  "version": "0.1.0",
+  "description": "Fullstack geographic scenario simulation platform for creating, managing, and running real-time map scenarios.",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hodaya-Kubani/SiMotion.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Hodaya-Kubani/SiMotion/issues"
+  },
+  "homepage": "https://github.com/Hodaya-Kubani/SiMotion#readme",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

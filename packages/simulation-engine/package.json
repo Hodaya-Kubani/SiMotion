@@ -1,0 +1,8 @@
+{
+  "name": "@simotion/simulation-engine",
+  "version": "0.1.0",
+  "description": "",
+  "scripts": {},
+  "type": "module",
+  "private": true
+}
