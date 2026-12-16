@@ -1,0 +1,8 @@
+{
+  "name": "@simotion/shared",
+  "version": "0.1.0",
+  "description": "",
+  "scripts": {},
+  "type": "module",
+  "private": true
+}
