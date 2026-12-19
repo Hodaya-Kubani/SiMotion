@@ -1,0 +1,10 @@
+export enum SimulationRunStatus {
+  CREATED = "CREATED",
+  INITIALIZING = "INITIALIZING",
+  READY = "READY",
+  RUNNING = "RUNNING",
+  PAUSED = "PAUSED",
+  COMPLETED = "COMPLETED",
+  STOPPED = "STOPPED",
+  FAILED = "FAILED",
+}
