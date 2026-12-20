@@ -14,7 +14,9 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "fixture": "node --experimental-strip-types fixtures/manual.ts"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",

@@ -30,9 +30,3 @@ export interface TickDeltaPayload {
     } | null;
   }>;
 }
-
-export interface DevelopmentFixtureInput {
-  runId: string;
-  durationMs: number;
-  playbackSpeed?: number;
-}
