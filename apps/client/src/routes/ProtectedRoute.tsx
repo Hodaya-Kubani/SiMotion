@@ -1,0 +1,47 @@
+import { Alert, Box, Button, CircularProgress } from '@mui/material';
+import { useSelector } from 'react-redux';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useGetCurrentUserQuery } from '../services/api/authApi';
+import type { RootState } from '../store/store';
+
+export default function ProtectedRoute() {
+  const location = useLocation();
+  const { user, status } = useSelector((state: RootState) => state.auth);
+
+  const { isFetching, refetch } = useGetCurrentUserQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+    refetchOnFocus: true,
+    refetchOnReconnect: true,
+  });
+
+  if (isFetching || status === 'checking') {
+    return (
+      <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '100vh' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <Box sx={{ p: 3 }}>
+        <Alert severity="error">Unable to verify your session.</Alert>
+        <Button onClick={() => refetch()}>Try again</Button>
+      </Box>
+    );
+  }
+
+  if (status !== 'authenticated' || !user || user.isBlocked) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{
+          from: location.pathname + location.search + location.hash,
+        }}
+      />
+    );
+  }
+
+  return <Outlet />;
+}
