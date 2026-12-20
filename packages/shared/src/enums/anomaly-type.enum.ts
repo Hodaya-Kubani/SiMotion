@@ -1,0 +1,7 @@
+export enum AnomalyType {
+  PROXIMITY = 'PROXIMITY',
+  COLLISION = 'COLLISION',
+  ENTER_AREA = 'ENTER_AREA',
+  EXIT_AREA = 'EXIT_AREA',
+  OUT_OF_BOUNDS = 'OUT_OF_BOUNDS',
+}
