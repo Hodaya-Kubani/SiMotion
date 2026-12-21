@@ -4,6 +4,11 @@ import { pinoHttp } from 'pino-http';
 
 import { env } from '../../config/env.js';
 
+/**
+ * Field names containing sensitive information that must be redacted
+ * from structured logs to prevent exposure of credentials,
+ * authentication tokens, and other confidential data.
+ */
 const sensitiveFields = [
   'password',
   'passwordHash',
@@ -18,6 +23,11 @@ const sensitiveFields = [
   'api_key',
 ];
 
+/**
+ * Application logger for structured server events and errors.
+ * Applies sensitive field redaction and environment-specific
+ * logging configuration.
+ */
 export const logger = pino({
   level: env.LOG_LEVEL,
 
@@ -40,6 +50,11 @@ export const logger = pino({
       : undefined,
 });
 
+/**
+ * HTTP logging middleware that assigns unique request identifiers,
+ * records request and response metadata, and determines log severity
+ * based on the response status and request errors.
+ */
 export const httpLogger = pinoHttp({
   logger,
 
