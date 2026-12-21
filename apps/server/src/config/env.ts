@@ -16,7 +16,13 @@ const envSchema = z.object({
     .max(65535)
     .default(4000),
 
-  MONGODB_URI: z.string().trim().min(1),
+  MONGODB_URI: z.string()
+    .trim()
+    .min(1, 'MONGODB_URI is required')
+    .regex(
+      /^mongodb(?:\+srv)?:\/\/.+$/,
+      'MONGODB_URI must start with mongodb:// or mongodb+srv://',
+    ),
 
   JWT_SECRET: z.string().min(32),
 
