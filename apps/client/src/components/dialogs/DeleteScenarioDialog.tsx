@@ -1,3 +1,4 @@
+// חלון אישור למחיקת תרחיש כולל טיפול בשגיאות שרת והחזרה לרשימת התרחישים
 import { useState } from 'react';
 import {
   Alert,
@@ -27,11 +28,10 @@ export default function DeleteScenarioDialog({
   scenarioName,
 }: DeleteScenarioDialogProps) {
   const navigate = useNavigate();
-
   const [deleteScenario, { isLoading }] = useDeleteScenarioMutation();
-
   const [errorMessage, setErrorMessage] = useState('');
 
+  // חוסם סגירה בזמן מחיקה כדי למנוע מצב לא עקבי
   const handleClose = () => {
     if (isLoading) return;
 
@@ -39,6 +39,8 @@ export default function DeleteScenarioDialog({
     onClose();
   };
 
+  
+  // מפעיל מחיקה ומנווט לרשימה תוך החלפת היסטוריה כדי למנוע חזרה לעמוד שנמחק
   const handleDelete = async () => {
     if (isLoading) return;
 
@@ -59,7 +61,7 @@ export default function DeleteScenarioDialog({
           data && typeof data === 'object' && 'code' in data
             ? data.code
             : undefined;
-
+        // תרגום קודי שגיאה מהשרת להודעות ברורות למשתמש כולל חסימה אם הרצה פעילה
         switch (error.status) {
           case 401:
             message = 'Your session has expired.';
