@@ -23,7 +23,6 @@ export const userSchema = z.object({
   email: emailSchema,
   systemRole: systemRoleSchema,
   accountStatus: accountStatusSchema,
-  isBlocked: z.boolean(),
   lastLoginAt: z.iso.datetime().nullable(),
 });
 

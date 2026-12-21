@@ -1,15 +1,16 @@
 import type { ApiErrorDetail } from '@simotion/shared';
+import type { ApiErrorCode } from '@simotion/shared';
 
 export class AppError extends Error {
   public readonly statusCode: number;
-  public readonly code: string;
+  public readonly code: ApiErrorCode;
   public readonly errors?: ApiErrorDetail[];
 
   constructor(
     message: string,
     options: {
       statusCode: number;
-      code: string;
+      code: ApiErrorCode;
       errors?: ApiErrorDetail[];
     },
   ) {

@@ -1,8 +1,12 @@
 import { Alert, Box, Button, Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema, type LoginInput } from '@simotion/shared';
 import { useLoginMutation } from '../../services/api/authApi';
+import {
+  ApiErrorCode,
+  loginSchema,
+  type LoginInput,
+} from '@simotion/shared';
 
 export default function LoginForm() {
   const [login, { isLoading }] = useLoginMutation();
@@ -22,13 +26,7 @@ export default function LoginForm() {
 
   const onSubmit = async (values: LoginInput) => {
     try {
-      const response = await login(values).unwrap();
-
-      if (response.data.user.isBlocked) {
-        setError('root.server', {
-          message: 'Your account is blocked.',
-        });
-      }
+      await login(values).unwrap();
     } catch (error) {
       let message = 'Login failed. Please try again.';
 
@@ -36,17 +34,25 @@ export default function LoginForm() {
         const data = error.data;
 
         if (data && typeof data === 'object' && 'code' in data) {
+
           switch (data.code) {
-            case 'INVALID_CREDENTIALS':
+            case ApiErrorCode.INVALID_CREDENTIALS:
               message = 'Invalid email or password.';
               break;
-            case 'USER_BLOCKED':
-              message = 'Your account is blocked.';
+
+            case ApiErrorCode.ACCOUNT_PENDING:
+              message = 'Your account is awaiting administrator approval.';
               break;
-            case 'VALIDATION_ERROR':
+
+            case ApiErrorCode.ACCOUNT_REJECTED:
+              message = 'Your account access has been denied.';
+              break;
+
+            case ApiErrorCode.VALIDATION_ERROR:
               message = 'Please check your input.';
               break;
-            case 'TOO_MANY_REQUESTS':
+
+            case ApiErrorCode.TOO_MANY_REQUESTS:
               message = 'Too many attempts. Please try again later.';
               break;
           }

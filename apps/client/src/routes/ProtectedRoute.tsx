@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useGetCurrentUserQuery } from '../services/api/authApi';
 import type { RootState } from '../store/store';
+import { AccountStatus } from '@simotion/shared';
 
 export default function ProtectedRoute() {
   const location = useLocation();
@@ -31,7 +32,7 @@ export default function ProtectedRoute() {
     );
   }
 
-  if (status !== 'authenticated' || !user || user.isBlocked) {
+  if (status !== 'authenticated' || !user || user.accountStatus !== AccountStatus.APPROVED) {
     return (
       <Navigate
         to="/login"

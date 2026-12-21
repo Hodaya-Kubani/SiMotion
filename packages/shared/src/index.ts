@@ -3,6 +3,7 @@ export * from "./enums/system-role.enum.js";
 export * from "./enums/scenario-role.enum.js";
 export * from "./enums/simulation-run-status.enum.js";
 export * from "./enums/account-status.enum.js";
+export * from "./enums/api-error-code.enum.js";
 
 // Constants
 export * from "./constants/simulation.constants.js";
