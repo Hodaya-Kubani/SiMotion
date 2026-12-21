@@ -24,31 +24,31 @@ export interface DevFixtureOptions {
  * Minimal in-memory engine foundation for M1-05 (Issue #7).
  * Does not implement full ISimulationEngine lifecycle controls.
  */
-export class SimulationEngine extends EventEmitter {
-  private timer: ReturnType<typeof setInterval> | null = null;
-  private isFinished = false;
+export class SimulationEngine extends EventEmitter<SimulationEngineEvents> {
+      private timer: ReturnType<typeof setInterval> | null = null;
+      private isFinished = false;
+      private isRunning = false;
 
-  public override on<E extends keyof SimulationEngineEvents>(
-    eventName: E,
-    listener: (...args: SimulationEngineEvents[E]) => void
-  ): this {
-    return super.on(eventName, listener);
-  }
+      public runDevFixture(options: DevFixtureOptions): void {
+      if (this.isRunning) {
+      throw new SimulationEngineError(
+        'INVALID_RUN_TRANSITION',
+        'A development fixture is already running'
+      );
+    }
 
-  public override emit<E extends keyof SimulationEngineEvents>(
-    eventName: E,
-    ...args: SimulationEngineEvents[E]
-  ): boolean {
-    return super.emit(eventName, ...args);
-  }
-
-  public runDevFixture(options: DevFixtureOptions): void {
+    if (!options.runId.trim()) {
+      throw new SimulationEngineError(
+        'INVALID_INPUT',
+        'runId must not be empty'
+      );
+    }
     const clockConfig = options.clockConfig ?? DEFAULT_CLOCK_CONFIG;
-    const durationMs = options.durationMs ?? 500;
+    const durationMs = options.durationMs ?? 1000;
     const playbackSpeed = options.playbackSpeed ?? clockConfig.defaultSpeed;
 
     validateRunConfig(durationMs, playbackSpeed, clockConfig);
-    this.clearTimer();
+    this.isRunning = true;
 
     let currentTimeMs = 0;
     this.isFinished = false;
@@ -93,7 +93,6 @@ export class SimulationEngine extends EventEmitter {
 
         const result: SimulationResultData = {
           runId: options.runId,
-          status: SimulationRunStatus.COMPLETED,
           totalEntities: 0,
           totalEvents: 0,
           executedEvents: 0,
@@ -102,13 +101,13 @@ export class SimulationEngine extends EventEmitter {
           failureReason: null,
           anomalies: [],
         };
-
         this.emit('complete', {
           runId: options.runId,
           status: 'COMPLETED',
           currentTimeMs,
           result,
         });
+        this.isRunning = false;
       }
     }, clockConfig.tickMs);
   }

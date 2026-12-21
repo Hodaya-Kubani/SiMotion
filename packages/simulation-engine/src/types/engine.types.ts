@@ -1,5 +1,5 @@
 import type { Geometry } from 'geojson';
-import type { Anomaly, EntityEventType, SimulationRunStatus } from '@simotion/shared';
+import type { Anomaly, EntityEventType } from '@simotion/shared';
 
 export type SimulationEngineErrorCode =
   | 'INVALID_RUN_TRANSITION'
@@ -44,7 +44,6 @@ export interface FiredEvent {
 
 export interface SimulationResultData {
   runId: string;
-  status: SimulationRunStatus;
   totalEntities: number;
   totalEvents: number;
   executedEvents: number;

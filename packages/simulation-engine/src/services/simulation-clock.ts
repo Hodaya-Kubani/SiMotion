@@ -33,8 +33,18 @@ export function validateRunConfig(
   playbackSpeed: number,
   config: ClockConfig = DEFAULT_CLOCK_CONFIG
 ): asserts playbackSpeed is PlaybackSpeed {
+    if (
+      !Number.isSafeInteger(config.tickMs) ||
+      config.tickMs <= 0 ||
+      config.tickMs > 2_147_483_647
+  ) {
+      throw new SimulationEngineError(
+        'INVALID_INPUT',
+        'tickMs must be a valid positive timer interval'
+      );
+  }
   if (
-    !Number.isFinite(durationMs) ||
+    !Number.isSafeInteger(durationMs) ||
     durationMs < MIN_DURATION_MS ||
     durationMs > MAX_DURATION_MS
   ) {
@@ -44,7 +54,12 @@ export function validateRunConfig(
     );
   }
 
-  if (!config.allowedSpeeds.includes(playbackSpeed)) {
+  if (
+    !Number.isFinite(playbackSpeed) ||
+    playbackSpeed <= 0 ||
+    !ALLOWED_PLAYBACK_SPEEDS.some( speed => speed === playbackSpeed) ||
+    !config.allowedSpeeds.includes(playbackSpeed)
+  ) {
     throw new SimulationEngineError(
       'INVALID_SPEED',
       `Unsupported playbackSpeed: ${playbackSpeed}`

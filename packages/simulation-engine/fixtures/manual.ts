@@ -2,7 +2,7 @@
  * Local dev-only runner for M1-05.
  * Prints lifecycle/tick events to stdout; not a production endpoint or full ISimulationEngine API.
  */
-import { SimulationEngine } from '../src/index.js';
+import { SimulationEngine } from '@simotion/simulation-engine';
 
 const engine = new SimulationEngine();
 const runId = 'dev-fixture-run-1';

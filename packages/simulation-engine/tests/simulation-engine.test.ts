@@ -19,6 +19,8 @@ describe('simulation-engine foundation', () => {
   });
 
   afterEach(() => {
+    vi.clearAllTimers();
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
@@ -161,5 +163,178 @@ describe('simulation-engine foundation', () => {
   it('exposes SimulationClock from public entry point', () => {
     expect(SimulationClock).toBeDefined();
     expect(DEFAULT_CLOCK_CONFIG.tickMs).toBeGreaterThan(0);
+  });
+    // Verifies that default fixture options are valid
+  it('runs dev fixture with default options', () => {
+    const engine = new SimulationEngine();
+    const onComplete = vi.fn();
+
+    engine.on('complete', onComplete);
+
+    engine.runDevFixture({ runId: 'run-default' });
+
+    vi.advanceTimersByTime(1000);
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith({
+      runId: 'run-default',
+      status: 'COMPLETED',
+      currentTimeMs: 1000,
+      result: {
+        runId: 'run-default',
+        totalEntities: 0,
+        totalEvents: 0,
+        executedEvents: 0,
+        failedEvents: 0,
+        totalAnomalies: 0,
+        failureReason: null,
+        anomalies: [],
+      },
+    });
+
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  // Prevents overlapping fixture runs
+  it('rejects concurrent fixture runs', () => {
+    const engine = new SimulationEngine();
+    const onComplete = vi.fn();
+
+    engine.on('complete', onComplete);
+
+    engine.runDevFixture({
+      runId: 'run-first',
+      durationMs: 1000,
+    });
+
+    expect(() =>
+      engine.runDevFixture({
+        runId: 'run-second',
+        durationMs: 1000,
+      })
+    ).toThrowError(
+      expect.objectContaining({
+        code: 'INVALID_RUN_TRANSITION',
+      })
+    );
+
+    expect(vi.getTimerCount()).toBe(1);
+
+    vi.advanceTimersByTime(1000);
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(
+      expect.objectContaining({
+        runId: 'run-first',
+      })
+    );
+  });
+
+  // Rejects missing or whitespace-only run identifiers
+  it('rejects empty run identifiers', () => {
+    const engine = new SimulationEngine();
+
+    for (const runId of ['', '   ']) {
+      expect(() =>
+        engine.runDevFixture({ runId })
+      ).toThrowError(
+        expect.objectContaining({
+          code: 'INVALID_INPUT',
+        })
+      );
+    }
+
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  // Verifies actual fixture progression at double speed
+  it('advances simulation time at double playback speed', () => {
+    const engine = new SimulationEngine();
+    const ticks: number[] = [];
+
+    engine.on('tick', (delta) => {
+      ticks.push(delta.currentTimeMs);
+    });
+
+    engine.runDevFixture({
+      runId: 'run-double-speed',
+      durationMs: 1000,
+      playbackSpeed: 2,
+    });
+
+    vi.advanceTimersByTime(500);
+
+    expect(ticks).toEqual([
+      200, 400, 600, 800, 1000,
+    ]);
+
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  // Rejects invalid clock configuration and run parameters
+  it('rejects invalid clock and run configuration', () => {
+    for (const tickMs of [
+      0,
+      -100,
+      0.5,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      2_147_483_648,
+    ]) {
+      expect(() =>
+        validateRunConfig(1000, 1, {
+          ...DEFAULT_CLOCK_CONFIG,
+          tickMs,
+        })
+      ).toThrowError(
+        expect.objectContaining({
+          code: 'INVALID_INPUT',
+        })
+      );
+    }
+
+    expect(() =>
+      validateRunConfig(1000.5, 1)
+    ).toThrowError(
+      expect.objectContaining({
+        code: 'INVALID_INPUT',
+      })
+    );
+
+    expect(() =>
+      validateRunConfig(1000, 3, {
+        ...DEFAULT_CLOCK_CONFIG,
+        allowedSpeeds: [1, 3],
+      })
+    ).toThrowError(
+      expect.objectContaining({
+        code: 'INVALID_SPEED',
+      })
+    );
+  });
+
+  // Allows a new fixture after the previous one completes
+  it('allows a new fixture after completion', () => {
+    const engine = new SimulationEngine();
+    const completedRuns: string[] = [];
+
+    engine.on('complete', (payload) => {
+      completedRuns.push(payload.runId);
+    });
+
+    engine.runDevFixture({ runId: 'run-first' });
+
+    vi.advanceTimersByTime(1000);
+
+    engine.runDevFixture({ runId: 'run-second' });
+
+    vi.advanceTimersByTime(1000);
+
+    expect(completedRuns).toEqual([
+      'run-first',
+      'run-second',
+    ]);
+
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
