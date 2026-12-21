@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { ApiErrorResponse, ApiErrorCode } from '@simotion/shared';
 import { ZodError } from 'zod';
-import { ApiErrorCode } from '@simotion/shared';
 import { AppError } from '../common/errors/app-error.js';
 import { logger } from '../common/logger/logger.js';
 
