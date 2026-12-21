@@ -1,16 +1,48 @@
 import { createSlice } from '@reduxjs/toolkit';
-import type { User } from '@simotion/shared';
+import {
+  AccountStatus,
+  ApiErrorCode,
+  type User,
+} from '@simotion/shared';
 import { authApi } from '../../services/api/authApi';
 
 interface AuthState {
   user: User | null;
-  status: 'checking' | 'authenticated' | 'unauthenticated' | 'blocked' | 'error';
+  status:
+    | 'checking'
+    | 'authenticated'
+    | 'unauthenticated'
+    | 'pending'
+    | 'rejected'
+    | 'error';
 }
 
 const initialState: AuthState = {
   user: null,
   status: 'checking',
 };
+
+function updateAuthState(state: AuthState, user: User) {
+  state.user = null;
+
+  switch (user.accountStatus) {
+    case AccountStatus.APPROVED:
+      state.user = user;
+      state.status = 'authenticated';
+      break;
+
+    case AccountStatus.PENDING:
+      state.status = 'pending';
+      break;
+
+    case AccountStatus.REJECTED:
+      state.status = 'rejected';
+      break;
+
+    default:
+      state.status = 'error';
+  }
+}
 
 const authSlice = createSlice({
   name: 'auth',
@@ -22,10 +54,7 @@ const authSlice = createSlice({
         state.status = 'checking';
       })
       .addMatcher(authApi.endpoints.getCurrentUser.matchFulfilled, (state, action) => {
-        const user = action.payload.data;
-
-        state.user = user.isBlocked ? null : user;
-        state.status = user.isBlocked ? 'blocked' : 'authenticated';
+        updateAuthState(state, action.payload.data);
       })
       .addMatcher(authApi.endpoints.getCurrentUser.matchRejected, (state, action) => {
         if (action.meta.condition) return;
@@ -35,20 +64,32 @@ const authSlice = createSlice({
         const error = action.payload;
         const data = error && 'data' in error ? error.data : undefined;
 
-        if (data && typeof data === 'object' && 'code' in data && data.code === 'USER_BLOCKED') {
-          state.status = 'blocked';
-        } else if (error?.status === 401) {
-          state.status = 'unauthenticated';
-        } else {
-          state.status = 'error';
+        const code =
+          data && typeof data === 'object' && 'code' in data
+            ? data.code
+            : undefined;
+
+        switch (code) {
+          case ApiErrorCode.ACCOUNT_PENDING:
+            state.status = 'pending';
+            break;
+
+          case ApiErrorCode.ACCOUNT_REJECTED:
+            state.status = 'rejected';
+            break;
+
+          case ApiErrorCode.UNAUTHENTICATED:
+          case ApiErrorCode.TOKEN_EXPIRED:
+            state.status = 'unauthenticated';
+            break;
+
+          default:
+            state.status =
+              error?.status === 401 ? 'unauthenticated' : 'error';
         }
       })
       .addMatcher(authApi.endpoints.login.matchFulfilled, (state, action) => {
-        const user = action.payload.data;
-
-
-        state.user = user.isBlocked ? null : user;
-        state.status = user.isBlocked ? 'blocked' : 'authenticated';
+        updateAuthState(state, action.payload.data);
       })
       .addMatcher(authApi.endpoints.logout.matchFulfilled, (state) => {
         state.user = null;

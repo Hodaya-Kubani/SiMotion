@@ -1,14 +1,13 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { ApiErrorResponse } from '@simotion/shared';
+import type { ApiErrorResponse, ApiErrorCode } from '@simotion/shared';
 import { ZodError } from 'zod';
-
 import { AppError } from '../common/errors/app-error.js';
 import { logger } from '../common/logger/logger.js';
 
 export function notFoundMiddleware(): never {
   throw new AppError('Route not found', {
     statusCode: 404,
-    code: 'NOT_FOUND',
+    code: ApiErrorCode.NOT_FOUND,
   });
 }
 
@@ -26,7 +25,7 @@ export function errorMiddleware(
 
   const body: ApiErrorResponse = {
     success: false,
-    code: 'INTERNAL_SERVER_ERROR',
+    code: ApiErrorCode.INTERNAL_SERVER_ERROR,
     message: 'Internal server error',
     timestamp: new Date().toISOString(),
   };
@@ -43,7 +42,7 @@ export function errorMiddleware(
 
   } else if (err instanceof ZodError) {
     statusCode = 422;
-    body.code = 'VALIDATION_ERROR';
+    body.code = ApiErrorCode.VALIDATION_ERROR;
     body.message = 'Validation failed';
 
     body.errors = err.issues.map((issue) => ({
@@ -54,12 +53,12 @@ export function errorMiddleware(
   } else if (err instanceof Error && 'type' in err) {
     if (err.type === 'entity.parse.failed') {
       statusCode = 400;
-      body.code = 'BAD_REQUEST';
+      body.code = ApiErrorCode.BAD_REQUEST;
       body.message = 'Invalid JSON payload';
 
     } else if (err.type === 'entity.too.large') {
       statusCode = 413;
-      body.code = 'PAYLOAD_TOO_LARGE';
+      body.code = ApiErrorCode.PAYLOAD_TOO_LARGE ;
       body.message = 'Request payload exceeds size limit';
     }
   }

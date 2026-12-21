@@ -1,3 +1,5 @@
+import type { ApiErrorCode } from "../enums/api-error-code.enum.js";
+
 export interface ApiResponse<T> {
   success: true;
   data: T;
@@ -11,7 +13,7 @@ export interface ApiErrorDetail {
 
 export interface ApiErrorResponse {
   success: false;
-  code: string;
+  code: ApiErrorCode;
   message: string;
   timestamp: string;
   errors?: ApiErrorDetail[];

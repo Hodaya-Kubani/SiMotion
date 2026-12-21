@@ -17,9 +17,9 @@ export default function LoginPage() {
 
   const destination =
     typeof from === 'string' &&
-    from.startsWith('/') &&
-    !from.startsWith('//') &&
-    !from.includes('\\')
+      from.startsWith('/') &&
+      !from.startsWith('//') &&
+      !from.includes('\\')
       ? from
       : '/scenarios';
 
@@ -55,7 +55,17 @@ export default function LoginPage() {
               Sign in to your account
             </Typography>
 
-            {status === 'blocked' && <Alert severity="error">Your account is blocked.</Alert>}
+            {status === 'pending' && (
+              <Alert severity="info">
+                Your account is awaiting administrator approval.
+              </Alert>
+            )}
+
+            {status === 'rejected' && (
+              <Alert severity="error">
+                Your account access has been denied.
+              </Alert>
+            )}
 
             <LoginForm />
           </Stack>
