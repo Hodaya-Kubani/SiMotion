@@ -1,15 +1,27 @@
-import type { SimulationRunStatus } from '@simotion/shared';
-import type { TickDeltaPayload } from './types/engine.types.js';
+export { SimulationEngineError } from './types/engine.types.js';
+export type {
+  SimulationEngineErrorCode,
+  TickDeltaPayload,
+  FiredEvent,
+  SimulationResultData,
+} from './types/engine.types.js';
 
-export interface EngineStatusPayload {
-  runId: string;
-  status: SimulationRunStatus;
-  currentTimeMs: number;
-  playbackSpeed: number;
-}
+export type {
+  SimulationEngineEvents,
+  EngineStatusPayload,
+  EngineAnomalyPayload,
+  EngineCompletePayload,
+} from './events/engine.events.js';
 
-// TODO(issue-4): Add `event`, `anomaly`, and `complete` once their Shared contracts are exported.
-export interface SimulationEngineEvents {
-  status: [payload: EngineStatusPayload];
-  tick: [payload: TickDeltaPayload];
-}
+export {
+  SimulationClock,
+  DEFAULT_CLOCK_CONFIG,
+  validateRunConfig,
+  computeNextTimeMs,
+  type ClockConfig,
+} from './services/simulation-clock.js';
+
+export { SimulationEngine } from './core/simulation-engine.js';
+
+//for fixture
+export type { DevFixtureOptions } from './core/simulation-engine.js';

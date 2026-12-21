@@ -4,8 +4,8 @@ import { AnomalySeverity } from '../enums/anomaly-severity.enum.js';
 
 export const anomalySchema = z.object({
   entityIds: z.array(z.string()),
-  type: z.nativeEnum(AnomalyType),
-  severity: z.nativeEnum(AnomalySeverity),
+  type: z.enum(AnomalyType),
+  severity: z.enum(AnomalySeverity),
   simulationTimeMs: z.number().int().nonnegative(),
   message: z.string(),
   geometry: z

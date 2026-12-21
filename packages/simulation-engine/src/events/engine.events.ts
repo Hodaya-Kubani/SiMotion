@@ -1,5 +1,9 @@
-import type { SimulationRunStatus } from '@simotion/shared';
-import type { TickDeltaPayload } from '../types/engine.types.js';
+import type { Anomaly, SimulationRunStatus } from '@simotion/shared';
+import type {
+  FiredEvent,
+  SimulationResultData,
+  TickDeltaPayload,
+} from '../types/engine.types.js';
 
 export interface EngineStatusPayload {
   runId: string;
@@ -8,8 +12,22 @@ export interface EngineStatusPayload {
   playbackSpeed: number;
 }
 
-// TODO(issue-4): Add `event`, `anomaly`, and `complete` once their Shared contracts are exported.
+export interface EngineAnomalyPayload {
+  runId: string;
+  anomaly: Anomaly;
+}
+
+export interface EngineCompletePayload {
+  runId: string;
+  status: 'COMPLETED' | 'STOPPED' | 'FAILED';
+  currentTimeMs: number;
+  result: SimulationResultData;
+}
+
 export interface SimulationEngineEvents {
   status: [payload: EngineStatusPayload];
-  tick: [payload: TickDeltaPayload];
+  tick: [delta: TickDeltaPayload];
+  event: [event: FiredEvent];
+  anomaly: [payload: EngineAnomalyPayload];
+  complete: [payload: EngineCompletePayload];
 }
