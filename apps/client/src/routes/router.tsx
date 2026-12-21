@@ -7,6 +7,8 @@ import LoginPage from '../pages/LoginPage';
 import AdminPage from '../pages/AdminPage';
 import ProtectedRoute from './ProtectedRoute';
 import AdminRoute from './AdminRoute';
+import ScenarioDetailsPage from '../pages/ScenarioDetailsPage';
+import EditScenarioPage from '../pages/EditScenarioPage';
 
 export const router = createBrowserRouter([
   {
@@ -27,6 +29,14 @@ export const router = createBrowserRouter([
           {
             path: 'scenarios',
             element: <ScenariosPage />,
+          },
+          {
+            path: 'scenarios/:id',
+            element: <ScenarioDetailsPage />,
+          },
+          {
+            path: 'scenarios/:id/edit',
+            element: <EditScenarioPage />,
           },
           {
             element: <AdminRoute />,
