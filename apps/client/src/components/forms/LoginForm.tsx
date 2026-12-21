@@ -24,7 +24,7 @@ export default function LoginForm() {
     try {
       const response = await login(values).unwrap();
 
-      if (response.data.user.isBlocked) {
+      if (response.data.isBlocked) {
         setError('root.server', {
           message: 'Your account is blocked.',
         });
