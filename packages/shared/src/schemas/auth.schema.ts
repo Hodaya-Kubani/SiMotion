@@ -1,21 +1,63 @@
 import { z } from "zod";
+
 import {
+  firstNameSchema,
+  lastNameSchema,
   emailSchema,
   userSchema,
 } from "./user.schema.js";
 
-// Login Request
+import { AccountStatus } from "../enums/account-status.enum.js";
+
+// Password validation
+
+export const passwordSchema = z.string()
+  .min(8, "Password must contain at least 8 characters")
+  .regex(/[a-zA-Z]/, "Password must contain a letter")
+  .regex(/[0-9]/, "Password must contain a number")
+  .refine(
+    (password) => new TextEncoder().encode(password).length <= 72,
+    "Password must not exceed 72 bytes"
+  );
+
+// Registration request
+
+export const registerSchema = z.strictObject({
+  firstName: firstNameSchema,
+  lastName: lastNameSchema,
+  email: emailSchema,
+  password: passwordSchema,
+});
+
+export type RegisterInput = z.infer<typeof registerSchema>;
+
+// Registration response
+
+export const registerResponseSchema = z.object({
+  id: z.string(),
+  accountStatus: z.literal(AccountStatus.PENDING),
+});
+
+export type RegisterResponse = z.infer<
+  typeof registerResponseSchema
+>;
+
+// Login request
+
 export const loginSchema = z.strictObject({
   email: emailSchema,
-  password: z.string().min(1),
+  password: z.string().min(1).refine(
+    (password) => new TextEncoder().encode(password).length <= 72,
+    "Password must not exceed 72 bytes"
+  ),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
 
-// Login Response
-export const loginResponseSchema = z.object({
-  user: userSchema,
-});
+// Login response
 
-export type LoginResponse =
-  z.infer<typeof loginResponseSchema>;
+export const loginResponseSchema = userSchema;
+
+export type LoginResponse = z.infer<
+  typeof loginResponseSchema
+>;

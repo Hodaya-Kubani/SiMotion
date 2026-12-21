@@ -3,24 +3,46 @@ import AppLayout from '../components/layout/AppLayout';
 import HomePage from '../pages/HomePage';
 import ScenariosPage from '../pages/ScenariosPage';
 import NotFoundPage from '../pages/NotFoundPage';
+import LoginPage from '../pages/LoginPage';
+import AdminPage from '../pages/AdminPage';
+import ProtectedRoute from './ProtectedRoute';
+import AdminRoute from './AdminRoute';
 
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <AppLayout />,
+    path: '/login',
+    element: <LoginPage />,
+  },
+  {
+    element: <ProtectedRoute />,
     children: [
       {
-        index: true,
-        element: <HomePage />,
-      },
-      {
-        path: 'scenarios',
-        element: <ScenariosPage />,
-      },
-      {
-        path: '*',
-        element: <NotFoundPage />,
+        path: '/',
+        element: <AppLayout />,
+        children: [
+          {
+            index: true,
+            element: <HomePage />,
+          },
+          {
+            path: 'scenarios',
+            element: <ScenariosPage />,
+          },
+          {
+            element: <AdminRoute />,
+            children: [
+              {
+                path: 'admin',
+                element: <AdminPage />,
+              },
+            ],
+          },
+        ],
       },
     ],
+  },
+  {
+    path: '*',
+    element: <NotFoundPage />,
   },
 ]);

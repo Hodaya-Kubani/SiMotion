@@ -1,52 +1,46 @@
-import http from "node:http";
-import { app } from "./app.js";
-import { logger } from "./common/logger/logger.js";
-import { env } from "./config/env.js";
+import { createServer } from 'node:http';
 
-const server = http.createServer(app);
+import { app } from './app.js';
+import { env } from './config/env.js';
+import { logger } from './common/logger/logger.js';
 
-let isShuttingDown = false;
+const server = createServer(app);
 
-server.on("error", (err: NodeJS.ErrnoException) => {
-    logger.error({ err, port: env.PORT }, "Failed to start HTTP server");
-    process.exit(1);
+server.on('error', (err) => {
+  logger.error({ err }, 'HTTP server error');
+  process.exit(1);
 });
 
 server.listen(env.PORT, () => {
-    logger.info(
-        {
-            port: env.PORT,
-            nodeEnv: env.NODE_ENV,
-            logLevel: env.LOG_LEVEL
-        },
-        "SiMotion server started"
-    );
+  logger.info(`Server is running on port ${env.PORT}`);
 });
 
-function shutdown(signal: string): void {
-    if (isShuttingDown) {
-        return;
+let isShuttingDown = false;
+
+function shutdown() {
+  if (isShuttingDown) return;
+
+  isShuttingDown = true;
+
+  const timeout = setTimeout(() => {
+    logger.error('Shutdown timeout');
+    process.exit(1);
+  }, 10_000);
+
+  timeout.unref();
+
+  server.close((err) => {
+    clearTimeout(timeout);
+
+    if (err) {
+      logger.error({ err }, 'Failed to close server');
+      process.exit(1);
     }
-    isShuttingDown = true;
 
-    logger.info({ signal }, "Received shutdown signal, closing server gracefully");
-
-    const forceExitTimer = setTimeout(() => {
-        logger.warn("Forced shutdown after timeout");
-        process.exit(1);
-    }, 10_000);
-    forceExitTimer.unref();
-
-    server.close((err) => {
-        clearTimeout(forceExitTimer);
-        if (err) {
-            logger.error({ err }, "Error while closing HTTP server");
-            process.exit(1);
-        }
-        logger.info("HTTP server closed cleanly");
-        process.exit(0);
-    });
+    logger.info('Server closed');
+    process.exit(0);
+  });
 }
 
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

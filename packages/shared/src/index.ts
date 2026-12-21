@@ -2,6 +2,7 @@
 export * from "./enums/system-role.enum.js";
 export * from "./enums/scenario-role.enum.js";
 export * from "./enums/simulation-run-status.enum.js";
+export * from "./enums/account-status.enum.js";
 export * from "./enums/entity-event-type.enum.js";
 export * from "./enums/anomaly-type.enum.js";
 export * from "./enums/anomaly-severity.enum.js";
