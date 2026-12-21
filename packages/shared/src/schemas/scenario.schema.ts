@@ -5,6 +5,10 @@ import {
   MAX_DURATION_MS,
 } from "../constants/simulation.constants.js";
 
+import {
+  scenarioRoleSchema,
+} from "./scenario-membership.schema.js";
+
 // Field schemas
 
 export const scenarioNameSchema = z.string()
@@ -21,7 +25,7 @@ export const durationSchema = z.number()
   .min(MIN_DURATION_MS)
   .max(MAX_DURATION_MS);
 
-// Public Scenario
+// Base Scenario
 
 export const scenarioSchema = z.object({
   id: z.string(),
@@ -35,6 +39,16 @@ export const scenarioSchema = z.object({
 
 export type Scenario = z.infer<typeof scenarioSchema>;
 
+// Scenario Response
+
+export const scenarioResponseSchema = scenarioSchema.extend({
+  myRole: scenarioRoleSchema,
+});
+
+export type ScenarioResponse = z.infer<
+  typeof scenarioResponseSchema
+>;
+
 // Create Scenario
 
 export const createScenarioSchema = z.strictObject({
@@ -43,8 +57,13 @@ export const createScenarioSchema = z.strictObject({
   durationMs: durationSchema,
 });
 
-export type CreateScenarioInput =
-  z.infer<typeof createScenarioSchema>;
+export type CreateScenarioInput = z.input<
+  typeof createScenarioSchema
+>;
+
+export type CreateScenarioData = z.output<
+  typeof createScenarioSchema
+>;
 
 // Update Scenario
 
@@ -52,7 +71,15 @@ export const updateScenarioSchema = z.strictObject({
   name: scenarioNameSchema.optional(),
   description: scenarioDescriptionSchema.optional(),
   durationMs: durationSchema.optional(),
-});
+}).refine(
+  (data) => Object.values(data).some(
+    (value) => value !== undefined
+  ),
+  {
+    message: "At least one field must be provided",
+  }
+);
 
-export type UpdateScenarioInput =
-  z.infer<typeof updateScenarioSchema>;
+export type UpdateScenarioInput = z.infer<
+  typeof updateScenarioSchema
+>;
