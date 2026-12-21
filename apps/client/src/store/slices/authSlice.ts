@@ -44,7 +44,8 @@ const authSlice = createSlice({
         }
       })
       .addMatcher(authApi.endpoints.login.matchFulfilled, (state, action) => {
-        const user = action.payload.data.user;
+        const user = action.payload.data;
+
 
         state.user = user.isBlocked ? null : user;
         state.status = user.isBlocked ? 'blocked' : 'authenticated';
