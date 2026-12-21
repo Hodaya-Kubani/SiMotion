@@ -1,47 +1,23 @@
-export interface ApiErrorDetail {
-    field?: string;
-    message: string;
-}
+import type { ApiErrorDetail } from '@simotion/shared';
 
 export class AppError extends Error {
-    public readonly statusCode: number;
-    public readonly code: string;
-    public readonly errors?: ApiErrorDetail[];
-    public readonly isOperational: boolean;
+  public readonly statusCode: number;
+  public readonly code: string;
+  public readonly errors?: ApiErrorDetail[];
 
-    constructor(
-        message: string,
-        options?: {
-            statusCode?: number;
-            code?: string;
-            errors?: ApiErrorDetail[];
-            isOperational?: boolean;
-        }
-    ) {
-        super(message);
-        this.name = new.target.name;
-        this.statusCode = options?.statusCode ?? 500;
-        this.code = options?.code ?? "INTERNAL_SERVER_ERROR";
-        this.errors = options?.errors;
-        this.isOperational = options?.isOperational ?? true;
-        Error.captureStackTrace(this, new.target);
-    }
-}
+  constructor(
+    message: string,
+    options: {
+      statusCode: number;
+      code: string;
+      errors?: ApiErrorDetail[];
+    },
+  ) {
+    super(message);
 
-export class NotFoundError extends AppError {
-    constructor(message = "Resource not found", code = "NOT_FOUND", errors?: ApiErrorDetail[]) {
-        super(message, { statusCode: 404, code, errors, isOperational: true });
-    }
-}
-
-export class ForbiddenError extends AppError {
-    constructor(message = "Forbidden", code = "FORBIDDEN", errors?: ApiErrorDetail[]) {
-        super(message, { statusCode: 403, code, errors, isOperational: true });
-    }
-}
-
-export class ValidationError extends AppError {
-    constructor(message = "Validation failed", errors?: ApiErrorDetail[], code = "VALIDATION_ERROR") {
-        super(message, { statusCode: 422, code, errors, isOperational: true });
-    }
+    this.name = 'AppError';
+    this.statusCode = options.statusCode;
+    this.code = options.code;
+    this.errors = options.errors;
+  }
 }

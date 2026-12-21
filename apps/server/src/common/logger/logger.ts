@@ -1,79 +1,83 @@
-import crypto from "node:crypto";
-import pino from "pino";
-import { pinoHttp } from "pino-http";
-import { env } from "../../config/env.js";
+import { randomUUID } from 'node:crypto';
+import pino from 'pino';
+import { pinoHttp } from 'pino-http';
 
-const REDACT_PATHS = [
-    "password",
-    "passwordHash",
-    "token",
-    "jwt",
-    "cookie",
-    "cookies",
-    "apiKey",
-    "api_key",
-    "authorization",
-    "req.headers.authorization",
-    "req.headers.cookie",
-    "*.password",
-    "*.passwordHash",
-    "*.token",
-    "*.jwt",
-    "*.cookie",
-    "*.cookies",
-    "*.apiKey",
-    "*.api_key"
+import { env } from '../../config/env.js';
+
+const sensitiveFields = [
+  'password',
+  'passwordHash',
+  'token',
+  'accessToken',
+  'refreshToken',
+  'jwt',
+  'cookie',
+  'cookies',
+  'authorization',
+  'apiKey',
+  'api_key',
 ];
 
-const isDevelopment = env.NODE_ENV === "development";
+export const logger = pino({
+  level: env.LOG_LEVEL,
 
-export const logger = pino(
-    {
-        level: env.LOG_LEVEL,
-        redact: {
-            paths: REDACT_PATHS,
-            censor: "[REDACTED]"
+  redact: {
+    paths: sensitiveFields.flatMap(
+      (field) => [field, `*.${field}`],
+    ),
+    censor: '[REDACTED]',
+  },
+
+  transport:
+    env.NODE_ENV === 'development'
+      ? {
+          target: 'pino-pretty',
+          options: {
+            colorize: true,
+            translateTime: 'SYS:standard',
+          },
         }
-    },
-    isDevelopment
-        ? pino.transport({
-            target: "pino-pretty",
-            options: {
-                colorize: true,
-                translateTime: "SYS:standard",
-                ignore: "pid,hostname"
-            }
-        })
-        : undefined
-);
+      : undefined,
+});
 
 export const httpLogger = pinoHttp({
-    logger,
-    genReqId: (req, res) => {
-        const headerId = req.headers["x-request-id"];
-        const requestId =
-            typeof headerId === "string" && headerId.trim().length > 0
-                ? headerId.trim()
-                : crypto.randomUUID();
-        res.setHeader("x-request-id", requestId);
-        return requestId;
+  logger,
+
+  genReqId: (_req, res) => {
+    const requestId = randomUUID();
+
+    res.setHeader('x-request-id', requestId);
+
+    return requestId;
+  },
+
+  serializers: {
+    req(req) {
+      return {
+        id: req.id,
+        method: req.method,
+        path: req.url?.split('?')[0],
+      };
     },
-    customProps: (req) => ({
-        requestId: req.id,
-        path: req.url || "/"
-    }),
-    serializers: {
-        req(req) {
-            return {
-                id: req.id,
-                method: req.method,
-                path: req.url || "/"
-            };
-        },
-        res(res) {
-            return {
-                statusCode: res.statusCode
-            };
-        }
-    }
+
+    res(res) {
+      return {
+        statusCode: res.statusCode,
+      };
+    },
+
+    err(err) {
+      return {
+        type: err.type,
+      };
+    },
+  },
+
+  customLogLevel(_req, res, err) {
+    if (err || res.statusCode >= 500) return 'error';
+
+    if (res.statusCode >= 400) return 'warn';
+
+    return 'info';
+  },
 });
