@@ -13,6 +13,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { skipToken } from '@reduxjs/toolkit/query';
 
 import {
+  ApiErrorCode,
   updateScenarioSchema,
   type CreateScenarioData,
   type ScenarioResponse,
@@ -98,7 +99,10 @@ function EditScenarioForm({
             ? data.code
             : undefined;
 
-        if (error.status === 409 && code === 'VERSION_CONFLICT') {
+        if (
+          error.status === 409 &&
+          code === ApiErrorCode.VERSION_CONFLICT
+        ) {
           setHasConflict(true);
           return;
         }
@@ -118,7 +122,7 @@ function EditScenarioForm({
 
           case 422:
             message =
-              code === 'EVENTS_OUT_OF_RANGE'
+              code === ApiErrorCode.EVENTS_OUT_OF_RANGE
                 ? 'The new duration excludes existing scheduled events.'
                 : 'Please check the scenario details.';
             break;

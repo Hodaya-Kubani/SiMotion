@@ -13,6 +13,7 @@ import {
 
 import { useNavigate } from 'react-router-dom';
 import { useDeleteScenarioMutation } from '../../services/api/scenariosApi';
+import { ApiErrorCode } from '@simotion/shared';
 
 interface DeleteScenarioDialogProps {
   open: boolean;
@@ -76,7 +77,7 @@ export default function DeleteScenarioDialog({
             break;
 
           case 409:
-            if (code === 'RUN_ACTIVE') {
+            if (code === ApiErrorCode.RUN_ACTIVE) {
               message =
                 'Stop the active simulation before deleting this scenario.';
             }
