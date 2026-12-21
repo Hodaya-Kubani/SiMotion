@@ -2,25 +2,57 @@ import { createServer } from 'node:http';
 
 import { app } from './app.js';
 import { env } from './config/env.js';
+import {
+  connectDatabase,
+  disconnectDatabase,
+} from './config/database.js';
 import { logger } from './common/logger/logger.js';
 
 const server = createServer(app);
 
-server.on('error', (err) => {
-  logger.error({ err }, 'HTTP server error');
-  process.exit(1);
-});
-
-server.listen(env.PORT, () => {
-  logger.info(`Server is running on port ${env.PORT}`);
-});
-
 let isShuttingDown = false;
 
-function shutdown() {
+async function startServer(): Promise<void> {
+    await connectDatabase();
+
+    if (isShuttingDown) return;
+
+    server.listen(env.PORT, () => {
+      logger.info(`Server is running on port ${env.PORT}`);
+    });
+}
+
+
+async function closeHttpServer(): Promise<void> {
+  if (!server.listening) return;
+
+  await new Promise<void>((resolve, reject) => {
+    server.close((error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      resolve();
+    });
+  });
+
+  logger.info('HTTP server closed');
+}
+
+
+async function shutdown(exitCode: 0 | 1 = 0): Promise<void> {
+  if (exitCode === 1) {
+    process.exitCode = 1;
+  }
+
   if (isShuttingDown) return;
 
   isShuttingDown = true;
+
+  logger.info('Shutdown started');
+
+  let cleanupFailed = false;
 
   const timeout = setTimeout(() => {
     logger.error('Shutdown timeout');
@@ -29,18 +61,67 @@ function shutdown() {
 
   timeout.unref();
 
-  server.close((err) => {
+  try {
+    await startupPromise.catch(() => undefined);
+
+    await closeHttpServer();
+  } catch (error) {
+    cleanupFailed = true;
+
+    logger.error(
+      { err: error },
+      'Failed to close HTTP server',
+    );
+  }
+
+  try {
+    await disconnectDatabase();
+  } catch (error) {
+    cleanupFailed = true;
+
+    logger.error(
+      {
+        errorName:
+          error instanceof Error ? error.name : 'UnknownError',
+      },
+      'Failed to disconnect MongoDB',
+    );
+  }
+
+  if (cleanupFailed) {
+    process.exitCode = 1;
+    logger.error('Shutdown completed with errors');
+  } else {
     clearTimeout(timeout);
-
-    if (err) {
-      logger.error({ err }, 'Failed to close server');
-      process.exit(1);
-    }
-
-    logger.info('Server closed');
-    process.exit(0);
-  });
+    logger.info('Shutdown completed');
+  }
 }
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+server.on('error', (error) => {
+  logger.error({ err: error }, 'HTTP server error');
+
+  void shutdown(1);
+});
+
+
+process.on('SIGINT', () => {
+  void shutdown();
+});
+
+process.on('SIGTERM', () => {
+  void shutdown();
+});
+
+const startupPromise = startServer();
+
+void startupPromise.catch((error: unknown) => {
+  logger.error(
+    {
+      errorName:
+        error instanceof Error ? error.name : 'UnknownError',
+    },
+    'Failed to start server',
+  );
+
+  void shutdown(1);
+});
