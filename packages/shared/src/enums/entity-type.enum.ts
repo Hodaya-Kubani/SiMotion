@@ -1,0 +1,36 @@
+export enum EntityType {
+  // Geographic
+  POLYGON = 'POLYGON',
+  LINE = 'LINE',
+  CIRCLE = 'CIRCLE',
+  POINT = 'POINT',
+
+  // Ground
+  TANK = 'TANK',
+  JEEP = 'JEEP',
+  TRUCK = 'TRUCK',
+  APC = 'APC',
+  D9 = 'D9',
+
+  // Air
+  DRONE = 'DRONE',
+  FIGHTER_JET = 'FIGHTER_JET',
+  HELICOPTER = 'HELICOPTER',
+  UAV = 'UAV',
+  OBSERVATION_BALLOON = 'OBSERVATION_BALLOON',
+
+  // Maritime
+  SHIP = 'SHIP',
+  SUBMARINE = 'SUBMARINE',
+  AIRCRAFT_CARRIER = 'AIRCRAFT_CARRIER',
+  JET_SKI = 'JET_SKI',
+
+  // Static
+  BUILDING = 'BUILDING',
+  TARGET = 'TARGET',
+  HOSPITAL = 'HOSPITAL',
+  AIRPORT = 'AIRPORT',
+  AIRSTRIP = 'AIRSTRIP',
+  GAS_STATION = 'GAS_STATION',
+  RADAR = 'RADAR',
+}
