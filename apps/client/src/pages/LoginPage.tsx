@@ -1,3 +1,5 @@
+// עמוד ההתחברות: מציג את טופס ההתחברות והודעות על חשבון שממתין לאישור או נדחה
+// משתמש שכבר מחובר מועבר הלאה אוטומטית
 import { Alert, Box, CircularProgress, Container, Paper, Stack, Typography } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { Navigate, useLocation } from 'react-router-dom';
@@ -15,6 +17,7 @@ export default function LoginPage() {
 
   const from = location.state?.from;
 
+  // לאן עוברים אחרי ההתחברות: לעמוד שביקשו קודם אם הכתובת בטוחה, אחרת לרשימת התרחישים
   const destination =
     typeof from === 'string' &&
       from.startsWith('/') &&

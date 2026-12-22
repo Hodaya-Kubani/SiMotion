@@ -1,3 +1,4 @@
+// שומר את מצב ההתחברות: מי המשתמש, והאם הוא מחובר, ממתין לאישור או נדחה
 import { createSlice } from '@reduxjs/toolkit';
 import {
   AccountStatus,
@@ -22,6 +23,7 @@ const initialState: AuthState = {
   status: 'checking',
 };
 
+// מעדכן את מצב ההתחברות לפי סטטוס החשבון של המשתמש
 function updateAuthState(state: AuthState, user: User) {
   state.user = null;
 
@@ -44,6 +46,7 @@ function updateAuthState(state: AuthState, user: User) {
   }
 }
 
+// מעדכן את המצב אוטומטית לפי תשובות השרת לבדיקת המשתמש, להתחברות ולהתנתקות
 const authSlice = createSlice({
   name: 'auth',
   initialState,

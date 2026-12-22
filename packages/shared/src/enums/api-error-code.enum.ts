@@ -11,6 +11,7 @@ export enum ApiErrorCode {
   ACCOUNT_PENDING = 'ACCOUNT_PENDING',
   ACCOUNT_REJECTED = 'ACCOUNT_REJECTED',
   FORBIDDEN = 'FORBIDDEN',
+ 
 
   // User accounts
   EMAIL_TAKEN = 'EMAIL_TAKEN',

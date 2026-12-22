@@ -1,3 +1,4 @@
+// שומר על עמודי הניהול: מנהל מערכת יכול להיכנס, וכל השאר מקבלים הודעה שאין גישה
 import { Alert } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { Outlet } from 'react-router-dom';

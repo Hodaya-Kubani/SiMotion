@@ -1,3 +1,4 @@
+// הגדרות הכלי שמריץ ובונה את צד הלקוח
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 

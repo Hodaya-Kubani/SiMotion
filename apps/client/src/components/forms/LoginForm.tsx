@@ -1,3 +1,4 @@
+// טופס ההתחברות: שדות אימייל וסיסמה, בדיקת תקינות והצגת שגיאות
 import { Alert, Box, Button, Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,6 +25,7 @@ export default function LoginForm() {
     },
   });
 
+  // שולח את פרטי ההתחברות לשרת ומציג הודעה ברורה אם ההתחברות נכשלה
   const onSubmit = async (values: LoginInput) => {
     try {
       await login(values).unwrap();

@@ -1,3 +1,5 @@
+// טופס פרטי התרחיש: שם, תיאור ומשך זמן
+// אותו טופס משמש גם ליצירת תרחיש חדש וגם לעריכת תרחיש קיים
 import { Alert, Box, Button, Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,6 +14,7 @@ import {
 
 const MS_PER_MINUTE = 60_000;
 
+// כללי הבדיקה של הטופס: המשתמש מזין דקות, וכאן הן מומרות לאלפיות שנייה
 const scenarioFormSchema = createScenarioSchema.extend({
     durationMs: z
         .string()
@@ -32,6 +35,7 @@ interface ScenarioFormProps {
   saveDisabled?: boolean;
 }
 
+// אם התקבלו ערכים התחלתיים הטופס במצב עריכה, אחרת הוא במצב יצירה
 export default function ScenarioForm({
   initialValues,
   onSubmit,

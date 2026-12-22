@@ -1,3 +1,4 @@
+// טבלה שמציגה את רשימת התרחישים, עם כפתור לפתיחת כל תרחיש
 import {
   Button,
   Chip,
@@ -17,6 +18,7 @@ interface ScenarioTableProps {
   scenarios: ScenarioResponse[];
 }
 
+// הצבע של כל תפקיד בטבלה
 const roleColors = {
   [ScenarioRole.OWNER]: 'primary',
   [ScenarioRole.EDITOR]: 'secondary',
