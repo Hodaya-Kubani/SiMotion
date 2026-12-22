@@ -5,6 +5,7 @@ import {
   lastNameSchema,
   emailSchema,
   userSchema,
+  usernameSchema,
 } from "./user.schema.js";
 
 import { AccountStatus } from "../enums/account-status.enum.js";
@@ -25,6 +26,7 @@ export const passwordSchema = z.string()
 export const registerSchema = z.strictObject({
   firstName: firstNameSchema,
   lastName: lastNameSchema,
+  username: usernameSchema,
   email: emailSchema,
   password: passwordSchema,
 });
@@ -43,9 +45,13 @@ export type RegisterResponse = z.infer<
 >;
 
 // Login request
+export const loginIdentifierSchema = z.union([
+  emailSchema,
+  usernameSchema,
+]);
 
 export const loginSchema = z.strictObject({
-  email: emailSchema,
+  identifier: loginIdentifierSchema,
   password: z.string().min(1).refine(
     (password) => new TextEncoder().encode(password).length <= 72,
     "Password must not exceed 72 bytes"
