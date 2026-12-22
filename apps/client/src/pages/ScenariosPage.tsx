@@ -17,7 +17,12 @@ import NewScenarioDialog from '../components/dialogs/NewScenarioDialog';
 import ScenarioTable from '../components/tables/ScenarioTable';
 import { useGetScenariosQuery } from '../services/api/scenariosApi';
 
-export default function ScenariosPage() {
+interface ScenariosPageProps {
+  isAdminView?: boolean;
+}
+
+// בתוך עמוד הניהול לא מציגים את עמודת התפקיד, כי המנהל לא בהכרח חבר בתרחיש
+export default function ScenariosPage({ isAdminView = false }: ScenariosPageProps) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
   const [searchInput, setSearchInput] = useState('');
@@ -61,7 +66,7 @@ export default function ScenariosPage() {
             alignItems: 'center',
           }}
         >
-          <Typography variant="h4" component="h1">
+          <Typography variant={isAdminView ? 'h5' : 'h4'} component={isAdminView ? 'h2' : 'h1'}>
             Scenarios
           </Typography>
 
@@ -123,7 +128,7 @@ export default function ScenariosPage() {
         )}
 
         {scenarios.length > 0 && (
-          <ScenarioTable scenarios={scenarios} />
+          <ScenarioTable scenarios={scenarios} showRole={!isAdminView} />
         )}
 
         {currentData && total > 0 && (

@@ -97,11 +97,13 @@ export default function ScenarioDetailsPage() {
                         {scenario.name}
                     </Typography>
 
-                    <Chip
-                        label={scenario.myRole}
-                        color="primary"
-                        variant="outlined"
-                    />
+                    {scenario.myRole && (
+                        <Chip
+                            label={scenario.myRole}
+                            color="primary"
+                            variant="outlined"
+                        />
+                    )}
                     {user && canEditScenario(user.systemRole, scenario.myRole) && (
                         <Button
                             component={Link}

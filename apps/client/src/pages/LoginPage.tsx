@@ -1,15 +1,16 @@
 // עמוד ההתחברות: מציג את טופס ההתחברות והודעות על חשבון שממתין לאישור או נדחה
 // משתמש שכבר מחובר מועבר הלאה אוטומטית
-import { Alert, Box, CircularProgress, Container, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, CircularProgress, Container, Paper, Stack, Typography } from '@mui/material';
 import { useSelector } from 'react-redux';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { SystemRole } from '@simotion/shared';
 import LoginForm from '../components/forms/LoginForm';
 import { useGetCurrentUserQuery } from '../services/api/authApi';
 import type { RootState } from '../store/store';
 
 export default function LoginPage() {
   const location = useLocation();
-  const status = useSelector((state: RootState) => state.auth.status);
+  const { user, status } = useSelector((state: RootState) => state.auth);
 
   const { isLoading, isFetching } = useGetCurrentUserQuery(undefined, {
     refetchOnMountOrArgChange: true,
@@ -17,14 +18,21 @@ export default function LoginPage() {
 
   const from = location.state?.from;
 
-  // לאן עוברים אחרי ההתחברות: לעמוד שביקשו קודם אם הכתובת בטוחה, אחרת לרשימת התרחישים
+  const isAdmin = user?.systemRole === SystemRole.ADMIN;
+
+  // לאן עוברים אחרי ההתחברות: לעמוד שביקשו קודם אם הכתובת בטוחה
+  // אחרת מנהל עובר לעמוד הניהול, וכל השאר לרשימת התרחישים
   const destination =
     typeof from === 'string' &&
+      from !== '/' &&
       from.startsWith('/') &&
       !from.startsWith('//') &&
-      !from.includes('\\')
+      !from.includes('\\') &&
+      (isAdmin || !/^\/admin(?:[/?#]|$)/.test(from))
       ? from
-      : '/scenarios';
+      : isAdmin
+        ? '/admin'
+        : '/scenarios';
 
   if (isLoading) {
     return (
@@ -60,7 +68,7 @@ export default function LoginPage() {
 
             {status === 'pending' && (
               <Alert severity="info">
-                Your account is awaiting administrator approval.
+                Your account is awaiting administrator approval. Please try again later.
               </Alert>
             )}
 
@@ -71,6 +79,10 @@ export default function LoginPage() {
             )}
 
             <LoginForm />
+
+            <Button component={Link} to="/register">
+              Don&apos;t have an account? Register
+            </Button>
           </Stack>
         </Paper>
       </Container>

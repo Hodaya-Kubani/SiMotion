@@ -7,6 +7,6 @@ export const baseApi = createApi({
     baseUrl: import.meta.env.VITE_API_URL,
     credentials: 'include',
   }),
-  tagTypes: ['Auth', 'Scenario'],
+  tagTypes: ['Auth', 'Scenario', 'User'],
   endpoints: () => ({}),
 });

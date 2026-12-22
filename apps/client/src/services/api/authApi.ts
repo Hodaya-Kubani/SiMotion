@@ -1,11 +1,27 @@
-// הקריאות לשרת שקשורות למשתמש: התחברות, התנתקות וקבלת המשתמש הנוכחי
-import type { ApiResponse, LoginInput, LoginResponse, User } from '@simotion/shared';
+// הקריאות לשרת שקשורות למשתמש: הרשמה, התחברות, התנתקות וקבלת המשתמש הנוכחי
+import type {
+  ApiResponse,
+  LoginInput,
+  LoginResponse,
+  RegisterInput,
+  RegisterResponse,
+  User,
+} from '@simotion/shared';
 
 import { baseApi } from './baseApi';
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    // התחברות עם אימייל וסיסמה
+    // הרשמה של משתמש חדש, שממתין אחריה לאישור של מנהל
+    register: builder.mutation<ApiResponse<RegisterResponse>, RegisterInput>({
+      query: (data) => ({
+        url: '/auth/register',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+
+    // התחברות עם שם משתמש או אימייל, וסיסמה
     login: builder.mutation<ApiResponse<LoginResponse>, LoginInput>({
       query: (credentials) => ({
         url: '/auth/login',
@@ -32,4 +48,9 @@ export const authApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useLoginMutation, useLogoutMutation, useGetCurrentUserQuery } = authApi;
+export const {
+  useRegisterMutation,
+  useLoginMutation,
+  useLogoutMutation,
+  useGetCurrentUserQuery,
+} = authApi;

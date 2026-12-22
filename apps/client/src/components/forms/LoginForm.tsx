@@ -1,7 +1,8 @@
-// טופס ההתחברות: שדות אימייל וסיסמה, בדיקת תקינות והצגת שגיאות
+// טופס ההתחברות: שם משתמש או אימייל, וסיסמה, בדיקת תקינות והצגת שגיאות
 import { Alert, Box, Button, Stack, TextField } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useNavigate } from 'react-router-dom';
 import { useLoginMutation } from '../../services/api/authApi';
 import {
   ApiErrorCode,
@@ -10,6 +11,7 @@ import {
 } from '@simotion/shared';
 
 export default function LoginForm() {
+  const navigate = useNavigate();
   const [login, { isLoading }] = useLoginMutation();
 
   const {
@@ -20,7 +22,7 @@ export default function LoginForm() {
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: '',
+      identifier: '',
       password: '',
     },
   });
@@ -39,12 +41,12 @@ export default function LoginForm() {
 
           switch (data.code) {
             case ApiErrorCode.INVALID_CREDENTIALS:
-              message = 'Invalid email or password.';
+              message = 'Invalid username, email or password.';
               break;
 
             case ApiErrorCode.ACCOUNT_PENDING:
-              message = 'Your account is awaiting administrator approval.';
-              break;
+              navigate('/pending-approval');
+              return;
 
             case ApiErrorCode.ACCOUNT_REJECTED:
               message = 'Your account access has been denied.';
@@ -71,19 +73,18 @@ export default function LoginForm() {
         {errors.root?.server && <Alert severity="error">{errors.root.server.message}</Alert>}
 
         <Controller
-          name="email"
+          name="identifier"
           control={control}
           render={({ field: { ref, ...field } }) => (
             <TextField
               {...field}
               inputRef={ref}
-              label="Email"
-              type="email"
-              autoComplete="email"
+              label="Username or email"
+              autoComplete="username"
               fullWidth
               disabled={isLoading}
-              error={!!errors.email}
-              helperText={errors.email?.message}
+              error={!!errors.identifier}
+              helperText={errors.identifier && 'Enter a valid username or email.'}
             />
           )}
         />
