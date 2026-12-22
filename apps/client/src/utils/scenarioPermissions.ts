@@ -1,5 +1,7 @@
+// בדיקות הרשאה: מי יכול לערוך ומי יכול למחוק תרחיש
 import { ScenarioRole, SystemRole } from '@simotion/shared';
 
+// עריכה מותרת רק למנהל מערכת או לבעלים של התרחיש
 export function canEditScenario(
   systemRole: SystemRole,
   scenarioRole?: ScenarioRole,
@@ -10,6 +12,7 @@ export function canEditScenario(
   );
 }
 
+// מחיקה מותרת רק למנהל מערכת או לבעלים של התרחיש
 export function canDeleteScenario(
   systemRole: SystemRole,
   scenarioRole?: ScenarioRole,

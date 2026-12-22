@@ -1,3 +1,4 @@
+// המבנה הקבוע של האתר אחרי התחברות: סרגל עליון עם תפריט, ומתחתיו תוכן העמוד הנוכחי
 import { Alert, AppBar, Box, Button, Toolbar, Typography } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
@@ -13,6 +14,7 @@ export default function AppLayout() {
 
   const [logout, { isLoading, isError }] = useLogoutMutation();
 
+  // מנתק את המשתמש, מנקה את המידע השמור ומעביר לעמוד ההתחברות
   const handleLogout = async () => {
     try {
       await logout().unwrap();

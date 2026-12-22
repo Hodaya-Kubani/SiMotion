@@ -1,3 +1,5 @@
+// עמוד עריכת תרחיש: טוען את התרחיש הקיים, בודק הרשאה ומאפשר לשנות ולשמור
+// כולל טיפול במקרה שמישהו אחר שינה את התרחיש בזמן העריכה
 import { useState } from 'react';
 import {
   Alert,
@@ -34,6 +36,7 @@ interface EditScenarioFormProps {
   onReload: () => Promise<boolean>;
 }
 
+// טופס העריכה עצמו, כולל השמירה והודעות השגיאה
 function EditScenarioForm({
   scenario,
   onReload,
@@ -54,6 +57,7 @@ function EditScenarioForm({
     durationMs: original.durationMs,
   };
 
+  // שולח לשרת רק את השדות שהשתנו, ומזהה אם התרחיש שונה בינתיים
   const handleSubmit = async (values: CreateScenarioData) => {
     if (original.version === undefined || hasConflict) return;
 
@@ -137,6 +141,7 @@ function EditScenarioForm({
     }
   };
 
+  // טוען את הגרסה העדכנית אחרי שהמשתמש מאשר לוותר על השינויים שלו
   const handleReload = async () => {
     const confirmed = window.confirm(
       'Reloading will discard your local changes. Continue?',
@@ -193,6 +198,7 @@ function EditScenarioForm({
   );
 }
 
+// העמוד הראשי: מטפל בטעינה, בשגיאות ובהרשאות לפני הצגת הטופס
 export default function EditScenarioPage() {
   const { id } = useParams<{ id: string }>();
 
@@ -209,6 +215,7 @@ export default function EditScenarioPage() {
 
   const scenario = currentData?.data;
 
+  // מביא שוב את התרחיש מהשרת ופותח טופס חדש עם הנתונים העדכניים
   const handleReload = async (): Promise<boolean> => {
     try {
       const response = await refetch().unwrap();

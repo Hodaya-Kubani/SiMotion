@@ -1,3 +1,4 @@
+// רשימת הכתובות של האתר: איזה עמוד מוצג בכל כתובת ואילו עמודים מוגנים
 import { createBrowserRouter } from 'react-router-dom';
 import AppLayout from '../components/layout/AppLayout';
 import HomePage from '../pages/HomePage';

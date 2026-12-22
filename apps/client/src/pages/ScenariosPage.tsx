@@ -1,3 +1,4 @@
+// עמוד רשימת התרחישים: חיפוש, טבלה, מעבר בין דפים ופתיחת חלון ליצירת תרחיש חדש
 import { useEffect, useState } from 'react';
 
 import {
@@ -25,6 +26,7 @@ export default function ScenariosPage() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
 
+  // ממתין רגע אחרי שהמשתמש מפסיק להקליד, ורק אז מחפש
   useEffect(() => {
     const timeout = setTimeout(() => {
       setSearch(searchInput.trim());

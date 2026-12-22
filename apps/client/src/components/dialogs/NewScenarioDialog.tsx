@@ -1,3 +1,4 @@
+// חלון קופץ ליצירת תרחיש חדש: מציג את טופס התרחיש ושולח את הפרטים לשרת
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogTitle } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
@@ -21,6 +22,7 @@ export default function NewScenarioDialog({
 
   const [errorMessage, setErrorMessage] = useState('');
 
+  // סוגר את החלון ומנקה הודעות שגיאה, אבל לא בזמן שמירה
   const handleClose = () => {
     if (isLoading) return;
 
@@ -28,6 +30,7 @@ export default function NewScenarioDialog({
     onClose();
   };
 
+  // יוצר את התרחיש ועובר לעמוד שלו, ואם יש שגיאה מציג הודעה מתאימה
   const handleSubmit = async (values: CreateScenarioData) => {
     setErrorMessage('');
 

@@ -1,3 +1,5 @@
+// הקריאות לשרת שקשורות לתרחישים: הצגה, יצירה, עדכון ומחיקה
+// אחרי כל שינוי שהצליח, הנתונים המוצגים מתעדכנים אוטומטית
 import type {
   ApiResponse,
   ScenarioResponse,
@@ -34,6 +36,7 @@ interface UpdateScenarioRequest {
 
 export const scenariosApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    // קבלת רשימת התרחישים, עם אפשרות לחיפוש ולחלוקה לדפים
     getScenarios: builder.query<ScenariosResponse, GetScenariosQuery | void>({
       query: (params) => ({
         url: '/scenarios',
@@ -49,6 +52,7 @@ export const scenariosApi = baseApi.injectEndpoints({
       ],
     }),
 
+    // קבלת תרחיש אחד לפי המזהה שלו
     getScenarioById: builder.query<ApiResponse<VersionedScenario>, string>({
       query: (id) => `/scenarios/${id}`,
 
@@ -57,6 +61,7 @@ export const scenariosApi = baseApi.injectEndpoints({
       ],
     }),
 
+    // יצירת תרחיש חדש
     createScenario: builder.mutation<
       ApiResponse<VersionedScenario>,
       CreateScenarioData
@@ -71,6 +76,7 @@ export const scenariosApi = baseApi.injectEndpoints({
         result ? [{ type: 'Scenario', id: 'LIST' }] : [],
     }),
 
+    // עדכון תרחיש, כולל מספר גרסה כדי לא לדרוס שינויים של אחרים
     updateScenario: builder.mutation<
       ApiResponse<VersionedScenario>,
       UpdateScenarioRequest
@@ -93,6 +99,7 @@ export const scenariosApi = baseApi.injectEndpoints({
           : [],
     }),
 
+    // מחיקת תרחיש
     deleteScenario: builder.mutation<ApiResponse<null>, string>({
       query: (id) => ({
         url: `/scenarios/${id}`,

@@ -1,3 +1,4 @@
+// עמוד הבית: מציג את שם המערכת והודעת ברוכים הבאים
 import { Box, Typography } from '@mui/material';
 
 export default function HomePage() {

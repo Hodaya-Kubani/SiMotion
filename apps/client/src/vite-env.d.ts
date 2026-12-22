@@ -1,3 +1,4 @@
+// הגדרת הטיפוסים של משתני הסביבה בצד הלקוח, כמו כתובת השרת
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {

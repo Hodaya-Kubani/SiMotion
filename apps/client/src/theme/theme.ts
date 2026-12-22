@@ -1,3 +1,4 @@
+// ערכת העיצוב של האתר: צבעים, גופנים, ריווח ופינות מעוגלות
 import { createTheme } from '@mui/material/styles';
 
 export const theme = createTheme({

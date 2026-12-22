@@ -1,3 +1,4 @@
+// העמוד שמוצג כשמגיעים לכתובת שלא קיימת, עם כפתור חזרה לעמוד הבית
 import { Box, Button, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
 

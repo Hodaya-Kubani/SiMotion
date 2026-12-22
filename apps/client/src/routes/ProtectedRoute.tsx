@@ -1,3 +1,5 @@
+// שומר על העמודים שדורשים התחברות: בודק מול השרת שהמשתמש מחובר והחשבון שלו מאושר
+// מי שלא מחובר מועבר לעמוד ההתחברות
 import { Alert, Box, Button, CircularProgress } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
