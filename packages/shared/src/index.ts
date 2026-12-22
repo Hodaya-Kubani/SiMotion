@@ -6,7 +6,7 @@ export * from "./enums/account-status.enum.js";
 export * from "./enums/entity-event-type.enum.js";
 export * from "./enums/anomaly-type.enum.js";
 export * from "./enums/anomaly-severity.enum.js";
-
+export * from "./enums/api-error-code.enum.js";
 // Constants
 export * from "./constants/simulation.constants.js";
 
