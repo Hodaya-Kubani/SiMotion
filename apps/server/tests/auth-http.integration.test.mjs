@@ -90,7 +90,7 @@ test('HTTP authentication and authorization integration', async (t) => {
 
     app.get('/protected', requireAuth, (req, res) => {
         res.status(200).json({
-            userId: req.user._id.toString(),
+            userId: req.user.id,
         });
     });
 

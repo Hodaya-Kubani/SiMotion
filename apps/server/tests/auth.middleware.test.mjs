@@ -154,8 +154,12 @@ test('Authenticates an approved user', async (t) => {
     });
 
     assert.equal(nextCalled, true);
-    assert.deepEqual(req.user, user);
-    assert.equal(findByIdMock.mock.callCount(), 1);
+    const { _id, ...userFields } = user;
+
+    assert.deepEqual(req.user, {
+        ...userFields,
+        id: _id.toString(),
+    }); assert.equal(findByIdMock.mock.callCount(), 1);
 });
 
 test('Does not hide unexpected database errors', async (t) => {

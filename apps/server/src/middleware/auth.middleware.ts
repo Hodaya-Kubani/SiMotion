@@ -6,19 +6,12 @@ import type {
 
 import jwt from 'jsonwebtoken';
 
-import {
-    AccountStatus,
-    ApiErrorCode,
-} from '@simotion/shared';
+import { ApiErrorCode } from '@simotion/shared';
 
-import {
-    AppError,
-    ForbiddenError,
-} from '../common/errors/app-error.js';
-
+import { AppError } from '../common/errors/app-error.js';
 import { verifyToken } from '../common/utils/jwt.js';
 import { AUTH_COOKIE_NAME } from '../config/auth-cookie.js';
-import { userRepository } from '../dal/repositories/user.repository.js';
+import { getAuthenticatedUser } from '../services/auth.service.js';
 
 /**
  * Authenticates a request using its JWT cookie.
@@ -27,7 +20,6 @@ import { userRepository } from '../dal/repositories/user.repository.js';
  * @param req - Incoming HTTP request.
  * @param _res - HTTP response object.
  * @param next - Continues to the next middleware.
- * @returns A promise that resolves after successful authentication.
  */
 export async function requireAuth(
     req: Request,
@@ -65,34 +57,7 @@ export async function requireAuth(
         throw error;
     }
 
-    const user = await userRepository.findById(userId);
-
-    if (!user) {
-        throw new AppError('Authentication required', {
-            statusCode: 401,
-            code: ApiErrorCode.UNAUTHENTICATED,
-        });
-    }
-
-    if (user.accountStatus === AccountStatus.PENDING) {
-        throw new ForbiddenError(
-            'Account is awaiting administrator approval',
-            ApiErrorCode.ACCOUNT_PENDING,
-        );
-    }
-
-    if (user.accountStatus === AccountStatus.REJECTED) {
-        throw new ForbiddenError(
-            'Account access has been denied',
-            ApiErrorCode.ACCOUNT_REJECTED,
-        );
-    }
-
-    if (user.accountStatus !== AccountStatus.APPROVED) {
-        throw new ForbiddenError('Account access is not permitted');
-    }
-
-    req.user = user;
+    req.user = await getAuthenticatedUser(userId);
 
     next();
 }
