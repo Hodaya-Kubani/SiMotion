@@ -16,7 +16,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { SystemRole } from '@simotion/shared';
-import Logo from '../common/Logo';
+import Logo from '../../graphics/Logo';
 import { useLogoutMutation } from '../../services/api/authApi';
 import { baseApi } from '../../services/api/baseApi';
 import type { AppDispatch, RootState } from '../../store/store';

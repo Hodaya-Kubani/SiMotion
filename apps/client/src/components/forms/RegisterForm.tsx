@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { ApiErrorCode, registerSchema } from '@simotion/shared';
 import AuthTextField from './AuthTextField';
-import LineIcon, { type LineIconName } from '../common/LineIcon';
+import LineIcon, { type LineIconName } from '../../graphics/LineIcon';
 import { useRegisterMutation } from '../../services/api/authApi';
 
 // כללי הבדיקה המשותפים עם השרת, בתוספת בדיקה ששתי הסיסמאות זהות

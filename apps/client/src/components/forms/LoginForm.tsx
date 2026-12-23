@@ -4,7 +4,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import AuthTextField from './AuthTextField';
-import LineIcon from '../common/LineIcon';
+import LineIcon from '../../graphics/LineIcon';
 import { useLoginMutation } from '../../services/api/authApi';
 import {
   ApiErrorCode,
@@ -104,7 +104,11 @@ export default function LoginForm() {
               autoComplete="current-password"
               disabled={isLoading}
               error={!!errors.password}
-              helperText={errors.password?.message}
+              helperText={
+                errors.password?.type === 'too_small'
+                  ? 'Enter your password.'
+                  : errors.password?.message
+              }
             />
           )}
         />

@@ -1,6 +1,6 @@
 // הלוגו של המערכת, ובמסכים צרים אפשר להציג במקומו רק את סמל הכוונת
 import { Box } from '@mui/material';
-import logo from '../../assets/logo.png';
+import logo from '../assets/logo.png';
 
 interface LogoProps {
   height?: number;

@@ -1,7 +1,7 @@
-// שדה קלט לטפסי ההתחברות וההרשמה: אייקון בצד, ובשדה סיסמה גם כפתור להצגה ולהסתרה
+// שדה קלט לטפסי ההתחברות וההרשמה: תווית מעל השדה, אייקון בצד, ובשדה סיסמה גם כפתור להצגה ולהסתרה
 import { useState } from 'react';
-import { Box, IconButton, InputAdornment, TextField, type TextFieldProps } from '@mui/material';
-import LineIcon, { type LineIconName } from '../common/LineIcon';
+import { IconButton, InputAdornment, TextField, type TextFieldProps } from '@mui/material';
+import LineIcon, { type LineIconName } from '../../graphics/LineIcon';
 
 type AuthTextFieldProps = Omit<TextFieldProps, 'size' | 'slotProps' | 'sx'> & {
   icon: LineIconName;
@@ -12,39 +12,59 @@ export default function AuthTextField({ icon, type, ...props }: AuthTextFieldPro
   const isPassword = type === 'password';
 
   return (
-    <Box sx={{ position: 'relative' }}>
-      <Box sx={{ position: 'absolute', left: 14, top: 12, color: 'text.secondary' }}>
-        <LineIcon name={icon} />
-      </Box>
-
-      <TextField
-        {...props}
-        type={isPassword && isVisible ? 'text' : type}
-        fullWidth
-        sx={{
-          // מפנה מקום לאייקון, גם בתוך השדה וגם לתווית כשהשדה ריק
-          '& .MuiOutlinedInput-root': { minHeight: 44, bgcolor: 'rgba(255, 255, 255, 0.04)' },
-          '& .MuiOutlinedInput-input': { pl: '44px', py: '10.5px' },
-          '& .MuiInputLabel-root:not(.MuiInputLabel-shrink)': {
-            transform: 'translate(44px, 10.5px) scale(1)',
+    <TextField
+      {...props}
+      type={isPassword && isVisible ? 'text' : type}
+      fullWidth
+      sx={{
+        // מציב את התווית מעל השדה, במקום על המסגרת שלו
+        '& .MuiInputLabel-root': {
+          position: 'static',
+          transform: 'none',
+          mb: 1,
+          fontSize: 13,
+          fontWeight: 500,
+          lineHeight: 1.4,
+          color: '#EEF8FA',
+          '&.Mui-error': { color: 'error.main' },
+        },
+        '& .MuiOutlinedInput-notchedOutline': {
+          top: 0,
+          borderColor: '#355560',
+          '& legend': { display: 'none' },
+        },
+        '& .MuiOutlinedInput-root': {
+          height: 48,
+          borderRadius: '10px',
+          bgcolor: 'rgba(3, 10, 14, 0.75)',
+          fontSize: 14,
+          '&.Mui-focused:not(.Mui-error)': {
+            boxShadow: '0 0 0 3px rgba(0, 229, 255, 0.22), 0 0 24px rgba(0, 229, 255, 0.25)',
           },
-        }}
-        slotProps={{
-          input: {
-            endAdornment: isPassword && (
-              <InputAdornment position="end">
-                <IconButton
-                  edge="end"
-                  aria-label={isVisible ? 'Hide password' : 'Show password'}
-                  onClick={() => setIsVisible((current) => !current)}
-                >
-                  <LineIcon name={isVisible ? 'eyeOff' : 'eye'} />
-                </IconButton>
-              </InputAdornment>
-            ),
-          },
-        }}
-      />
-    </Box>
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderWidth: 1 },
+        },
+      }}
+      slotProps={{
+        inputLabel: { shrink: true },
+        input: {
+          startAdornment: (
+            <InputAdornment position="start" sx={{ color: '#8199A1' }}>
+              <LineIcon name={icon} />
+            </InputAdornment>
+          ),
+          endAdornment: isPassword && (
+            <InputAdornment position="end">
+              <IconButton
+                edge="end"
+                aria-label={isVisible ? 'Hide password' : 'Show password'}
+                onClick={() => setIsVisible((current) => !current)}
+              >
+                <LineIcon name={isVisible ? 'eyeOff' : 'eye'} />
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
+      }}
+    />
   );
 }
