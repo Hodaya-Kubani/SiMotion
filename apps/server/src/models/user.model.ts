@@ -88,7 +88,7 @@ const userSchema = new Schema<UserRecord>(
         },
     },
     {
-        collection: 'users',
+    collection: 'users',
 
         toJSON: {
             transform: (_doc, ret) => {
