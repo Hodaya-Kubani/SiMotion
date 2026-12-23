@@ -14,6 +14,7 @@ export * from './enums/entity-type.enum.js';
 export * from "./constants/simulation.constants.js";
 
 // Schemas
+export * from "./schemas/admin.schema.js";
 export * from "./schemas/user.schema.js";
 export * from "./schemas/auth.schema.js";
 export * from "./schemas/scenario.schema.js";
