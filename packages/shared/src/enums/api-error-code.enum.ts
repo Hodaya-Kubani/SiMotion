@@ -17,7 +17,6 @@ export enum ApiErrorCode {
   EMAIL_TAKEN = 'EMAIL_TAKEN',
   USERNAME_TAKEN = 'USERNAME_TAKEN',
   USER_NOT_FOUND = 'USER_NOT_FOUND',
-  USERNAME_TAKEN = 'USERNAME_TAKEN',
 
   // Request validation and HTTP errors
   BAD_REQUEST = 'BAD_REQUEST',

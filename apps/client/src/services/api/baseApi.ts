@@ -19,6 +19,8 @@ const ACCESS_LOST_CODES: unknown[] = [
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: import.meta.env.VITE_API_URL,
   credentials: 'include',
+  // השרת דוחה כל בקשה שמשנה מידע אם הכותרת הזו חסרה
+  headers: { 'X-CSRF-Protection': '1' },
 });
 
 // אם המשתמש נחסם או שההתחברות פגה באמצע העבודה, בודק שוב מי מחובר
