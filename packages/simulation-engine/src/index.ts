@@ -23,5 +23,20 @@ export {
 
 export { SimulationEngine } from './core/simulation-engine.js';
 
+export {
+  createEngineConfig,
+  DEFAULT_ENGINE_CONFIG,
+  type EngineConfig,
+} from './core/engine-config.js';
+
+export type {
+  ISimulationEngine,
+  RunSnapshot,
+} from './types/engine.types.js';
+
+export type {
+  SimulationInput,
+} from './types/simulation-input.types.js';
+
 //for fixture
 export type { DevFixtureOptions } from './core/simulation-engine.js';
