@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { httpLogger } from './common/logger/logger.js';
 import { apiRouter } from './routes/api.routes.js';
 import { notFoundMiddleware, errorMiddleware } from './middleware/error.middleware.js';
+import { csrfProtection } from './middleware/csrf.middleware.js';
 
 export const app = express();
 
@@ -16,6 +17,8 @@ app.use(cors({
   origin: env.CLIENT_URL,
   credentials: true,
 }));
+
+app.use(csrfProtection);
 
 app.use(express.json());
 app.use(cookieParser());
