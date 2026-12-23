@@ -7,21 +7,21 @@ export const theme = createTheme({
   palette: {
     mode: 'dark',
     primary: {
-      main: '#2DD4BF',
-      contrastText: '#06201D',
+      main: '#00E5FF',
+      contrastText: '#1A2421',
     },
     secondary: {
-      main: '#8AB4F8',
+      main: '#C2B280',
     },
     background: {
-      default: '#0B1420',
-      paper: '#121E2D',
+      default: '#1A2421',
+      paper: '#2B2D2F',
     },
     text: {
-      primary: '#E6EDF5',
-      secondary: '#9AABBF',
+      primary: '#F2F4F3',
+      secondary: '#B0B8B4',
     },
-    divider: '#24344A',
+    divider: '#44494B',
     success: {
       main: '#4ADE80',
     },
@@ -78,6 +78,13 @@ export const theme = createTheme({
         root: {
           backgroundImage: 'none',
         },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          borderBottomColor: theme.palette.divider,
+        }),
       },
     },
   },

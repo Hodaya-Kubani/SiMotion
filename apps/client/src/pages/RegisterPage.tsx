@@ -1,6 +1,6 @@
 // עמוד ההרשמה: מציג את טופס ההרשמה וקישור למי שכבר יש לו חשבון
-import { Button } from '@mui/material';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Typography } from '@mui/material';
+import { Link as RouterLink, Navigate } from 'react-router-dom';
 import RegisterForm from '../components/forms/RegisterForm';
 import AuthCard from '../components/layout/AuthCard';
 import { useAppSelector } from '../hooks/reduxHooks';
@@ -14,12 +14,18 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthCard title="Create your account">
+    <AuthCard
+      title="Create your account"
+      subtitle="Enter your details to join the simulation platform"
+    >
       <RegisterForm />
 
-      <Button component={Link} to="/login">
-        Already have an account? Sign in
-      </Button>
+      <Typography variant="body2" color="textSecondary" align="center">
+        Already have an account?{' '}
+        <Link component={RouterLink} to="/login">
+          Sign in
+        </Link>
+      </Typography>
     </AuthCard>
   );
 }

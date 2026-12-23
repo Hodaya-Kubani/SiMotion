@@ -1,38 +1,42 @@
-// הלוגו של המערכת: סמל של מסלול בין שתי נקודות, ולידו שם המערכת
-import { Box, Typography } from '@mui/material';
+// הלוגו של המערכת, ובמסכים צרים אפשר להציג במקומו רק את סמל הכוונת
+import { Box } from '@mui/material';
+import logo from '../../assets/logo.png';
 
 interface LogoProps {
-  // מסתיר את שם המערכת במסכים צרים ומשאיר רק את הסמל
+  height?: number;
+  // מציג במסכים צרים את הסמל בלבד
   compactOnMobile?: boolean;
 }
 
-export default function Logo({ compactOnMobile = false }: LogoProps) {
+export default function Logo({ height = 28, compactOnMobile = false }: LogoProps) {
   return (
-    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25 }}>
+    <>
       <Box
-        component="svg"
-        viewBox="0 0 32 32"
-        aria-hidden="true"
-        sx={{ width: 30, height: 30, flexShrink: 0, color: 'primary.main' }}
-      >
-        <path
-          d="M7 25C7 15 25 19 25 9"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
-        <circle cx="7" cy="25" r="3" fill="currentColor" />
-        <circle cx="25" cy="8" r="4.5" fill="none" stroke="currentColor" strokeWidth="2.5" />
-      </Box>
+        component="img"
+        src={logo}
+        alt="SiMotion"
+        sx={{
+          height,
+          width: 'auto',
+          alignSelf: 'flex-start',
+          display: compactOnMobile ? { xs: 'none', sm: 'block' } : 'block',
+        }}
+      />
 
-      <Typography
-        component="span"
-        variant="h6"
-        sx={{ color: 'text.primary', display: compactOnMobile ? { xs: 'none', sm: 'inline' } : 'inline' }}
-      >
-        SiMotion
-      </Typography>
-    </Box>
+      {compactOnMobile && (
+        <Box
+          component="svg"
+          viewBox="0 0 32 32"
+          aria-hidden="true"
+          sx={{ width: 32, height: 32, display: { xs: 'block', sm: 'none' } }}
+        >
+          <g fill="none" stroke="#FFFFFF" strokeWidth="2.5">
+            <circle cx="16" cy="16" r="9" />
+            <path d="M16 3v7M16 22v7M3 16h7M22 16h7" />
+          </g>
+          <circle cx="16" cy="16" r="3.5" fill="#00E5FF" />
+        </Box>
+      )}
+    </>
   );
 }

@@ -133,7 +133,7 @@ export default function ScenarioDetailsPage() {
                         <Divider />
 
                         <Box>
-                            <Typography variant="subtitle2" color="text.secondary">
+                            <Typography variant="subtitle2" color="textSecondary">
                                 Description
                             </Typography>
 
@@ -148,7 +148,7 @@ export default function ScenarioDetailsPage() {
                         </Box>
 
                         <Box>
-                            <Typography variant="subtitle2" color="text.secondary">
+                            <Typography variant="subtitle2" color="textSecondary">
                                 Duration
                             </Typography>
 
@@ -158,7 +158,7 @@ export default function ScenarioDetailsPage() {
                         </Box>
 
                         <Box>
-                            <Typography variant="subtitle2" color="text.secondary">
+                            <Typography variant="subtitle2" color="textSecondary">
                                 Created at
                             </Typography>
 
@@ -168,7 +168,7 @@ export default function ScenarioDetailsPage() {
                         </Box>
 
                         <Box>
-                            <Typography variant="subtitle2" color="text.secondary">
+                            <Typography variant="subtitle2" color="textSecondary">
                                 Last updated
                             </Typography>
 

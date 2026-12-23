@@ -111,8 +111,8 @@ export default function AppLayout() {
                 height: 36,
                 fontSize: 14,
                 fontWeight: 600,
-                bgcolor: 'primary.main',
-                color: 'primary.contrastText',
+                bgcolor: '#4B5320',
+                color: '#FFFFFF',
               }}
             >
               {initials.toUpperCase()}
@@ -130,7 +130,7 @@ export default function AppLayout() {
               <Typography sx={{ fontWeight: 600 }}>
                 {user?.firstName} {user?.lastName}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 {user?.email}
               </Typography>
             </Box>

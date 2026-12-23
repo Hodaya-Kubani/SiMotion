@@ -1,6 +1,6 @@
 // חלון קופץ ליצירת תרחיש חדש: מציג את טופס התרחיש ושולח את הפרטים לשרת
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogTitle } from '@mui/material';
+import { Box, Dialog, DialogContent, DialogTitle } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import type { CreateScenarioData } from '@simotion/shared';
 
@@ -79,12 +79,14 @@ export default function NewScenarioDialog({
       </DialogTitle>
 
       <DialogContent>
-        <ScenarioForm
-          onSubmit={handleSubmit}
-          onCancel={handleClose}
-          isLoading={isLoading}
-          errorMessage={errorMessage}
-        />
+        <Box sx={{ pt: 1 }}>
+          <ScenarioForm
+            onSubmit={handleSubmit}
+            onCancel={handleClose}
+            isLoading={isLoading}
+            errorMessage={errorMessage}
+          />
+        </Box>
       </DialogContent>
     </Dialog>
   );

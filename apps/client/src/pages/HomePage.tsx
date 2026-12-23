@@ -110,7 +110,7 @@ export default function HomePage() {
 
           {data && scenarios.length === 0 && (
             <Paper variant="outlined" sx={{ p: 4 }}>
-              <Typography color="text.secondary">
+              <Typography color="textSecondary">
                 No scenarios yet. Create your first one to get started.
               </Typography>
             </Paper>
@@ -134,7 +134,7 @@ export default function HomePage() {
 
                       <Typography
                         variant="body2"
-                        color="text.secondary"
+                        color="textSecondary"
                         sx={{ ml: 2, flexShrink: 0 }}
                       >
                         {Number((scenario.durationMs / 60_000).toFixed(2))} min

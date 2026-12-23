@@ -1,67 +1,69 @@
-// מסגרת משותפת לעמודים שלפני הכניסה למערכת: איור מפה בצד אחד והתוכן בצד השני
-// במסכים צרים מוצג רק התוכן
+// מסגרת משותפת לעמודים שלפני הכניסה למערכת: כרטיס במרכז המסך, ומאחוריו איור של מפה
 import type { ReactNode } from 'react';
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Paper, Stack, Typography } from '@mui/material';
 import Logo from '../common/Logo';
 import RouteMap from '../common/RouteMap';
 
 interface AuthCardProps {
   title: string;
+  subtitle?: string;
   children: ReactNode;
 }
 
-export default function AuthCard({ title, children }: AuthCardProps) {
+export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
   return (
     <Box
       sx={{
+        position: 'relative',
         minHeight: '100vh',
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+        placeItems: 'center',
+        overflow: 'hidden',
+        px: 2,
+        py: 4,
+        // הילה ירוקה־כחולה למעלה והילה בגוון זית למטה
+        background: `
+          radial-gradient(circle at 8% 0%, rgba(0, 229, 255, 0.12), transparent 45%),
+          radial-gradient(circle at 100% 100%, rgba(194, 178, 128, 0.2), transparent 40%),
+          #111718
+        `,
       }}
     >
-      <Box
-        sx={{
-          display: { xs: 'none', md: 'block' },
-          position: 'sticky',
-          top: 0,
-          height: '100vh',
-          overflow: 'hidden',
-          borderRight: 1,
-          borderColor: 'divider',
-        }}
-      >
-        <RouteMap />
+      <RouteMap />
 
-        <Typography
-          variant="h4"
-          component="p"
-          sx={{ position: 'absolute', left: 40, bottom: 40, maxWidth: 360 }}
-        >
-          Build a scenario. Watch it move.
-        </Typography>
-      </Box>
-
-      <Box
+      <Paper
         component="main"
+        variant="outlined"
         sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          px: { xs: 2, sm: 4 },
-          py: 5,
-          bgcolor: 'background.paper',
+          position: 'relative',
+          width: '100%',
+          maxWidth: 420,
+          p: { xs: 3, sm: 4 },
+          borderRadius: 2,
+          bgcolor: 'rgba(37, 42, 45, 0.95)',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)',
         }}
       >
-        <Stack spacing={3} sx={{ width: '100%', maxWidth: 400 }}>
-          <Logo />
+        <Stack spacing={3}>
+          <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+            <Logo height={36} />
+          </Box>
 
-          <Typography variant="h5" component="h1">
-            {title}
-          </Typography>
+          <Box sx={{ textAlign: 'center' }}>
+            <Typography variant="h5" component="h1">
+              {title}
+            </Typography>
+
+            {subtitle && (
+              <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
+                {subtitle}
+              </Typography>
+            )}
+          </Box>
 
           {children}
         </Stack>
-      </Box>
+      </Paper>
     </Box>
   );
 }

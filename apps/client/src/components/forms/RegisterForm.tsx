@@ -1,10 +1,12 @@
 // טופס ההרשמה: כל פרטי המשתמש, כולל הזנת הסיסמה פעמיים לאימות
-import { Alert, Box, Button, Stack, TextField } from '@mui/material';
+import { Alert, Box, Button, Stack } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { ApiErrorCode, registerSchema } from '@simotion/shared';
+import AuthTextField from './AuthTextField';
+import LineIcon, { type LineIconName } from '../common/LineIcon';
 import { useRegisterMutation } from '../../services/api/authApi';
 
 // כללי הבדיקה המשותפים עם השרת, בתוספת בדיקה ששתי הסיסמאות זהות
@@ -24,6 +26,7 @@ const fields: {
   name: keyof RegisterFormValues;
   label: string;
   type: string;
+  icon: LineIconName;
   autoComplete: string;
   invalidMessage?: string;
 }[] = [
@@ -31,6 +34,7 @@ const fields: {
     name: 'firstName',
     label: 'First name',
     type: 'text',
+    icon: 'person',
     autoComplete: 'given-name',
     invalidMessage: 'Enter a first name of up to 50 characters.',
   },
@@ -38,6 +42,7 @@ const fields: {
     name: 'lastName',
     label: 'Last name',
     type: 'text',
+    icon: 'person',
     autoComplete: 'family-name',
     invalidMessage: 'Enter a last name of up to 50 characters.',
   },
@@ -45,6 +50,7 @@ const fields: {
     name: 'username',
     label: 'Username',
     type: 'text',
+    icon: 'at',
     autoComplete: 'username',
     invalidMessage: 'Use 3-30 English letters, numbers, dots, hyphens or underscores.',
   },
@@ -52,14 +58,22 @@ const fields: {
     name: 'email',
     label: 'Email',
     type: 'email',
+    icon: 'mail',
     autoComplete: 'email',
     invalidMessage: 'Enter a valid email address.',
   },
-  { name: 'password', label: 'Password', type: 'password', autoComplete: 'new-password' },
+  {
+    name: 'password',
+    label: 'Password',
+    type: 'password',
+    icon: 'lock',
+    autoComplete: 'new-password',
+  },
   {
     name: 'confirmPassword',
     label: 'Confirm password',
     type: 'password',
+    icon: 'lock',
     autoComplete: 'new-password',
   },
 ];
@@ -130,10 +144,10 @@ export default function RegisterForm() {
 
   return (
     <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <Stack spacing={3}>
+      <Stack spacing={2}>
         {errors.root?.server && <Alert severity="error">{errors.root.server.message}</Alert>}
 
-        {fields.map(({ name, label, type, autoComplete, invalidMessage }) => {
+        {fields.map(({ name, label, type, icon, autoComplete, invalidMessage }) => {
           const error = errors[name];
 
           return (
@@ -142,13 +156,13 @@ export default function RegisterForm() {
               name={name}
               control={control}
               render={({ field: { ref, ...field } }) => (
-                <TextField
+                <AuthTextField
                   {...field}
                   inputRef={ref}
                   label={label}
                   type={type}
+                  icon={icon}
                   autoComplete={autoComplete}
-                  fullWidth
                   disabled={isLoading}
                   error={!!error}
                   helperText={
@@ -162,7 +176,14 @@ export default function RegisterForm() {
           );
         })}
 
-        <Button type="submit" variant="contained" fullWidth disabled={isLoading}>
+        <Button
+          type="submit"
+          variant="contained"
+          size="large"
+          fullWidth
+          disabled={isLoading}
+          endIcon={<LineIcon name="arrow" />}
+        >
           {isLoading ? 'Creating account...' : 'Create account'}
         </Button>
       </Stack>

@@ -1,8 +1,8 @@
 // עמוד ההתחברות: מציג את טופס ההתחברות והודעות על חשבון שממתין לאישור או נדחה
 // משתמש שכבר מחובר מועבר הלאה אוטומטית
-import { Alert, Box, Button, CircularProgress } from '@mui/material';
+import { Alert, Box, CircularProgress, Link, Typography } from '@mui/material';
 import { useSelector } from 'react-redux';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Link as RouterLink, Navigate, useLocation } from 'react-router-dom';
 import { SystemRole } from '@simotion/shared';
 import LoginForm from '../components/forms/LoginForm';
 import AuthCard from '../components/layout/AuthCard';
@@ -63,9 +63,12 @@ export default function LoginPage() {
 
       <LoginForm />
 
-      <Button component={Link} to="/register">
-        Don&apos;t have an account? Register
-      </Button>
+      <Typography variant="body2" color="textSecondary" align="center">
+        Don&apos;t have an account?{' '}
+        <Link component={RouterLink} to="/register">
+          Register
+        </Link>
+      </Typography>
     </AuthCard>
   );
 }
