@@ -16,6 +16,7 @@ export * from "./schemas/auth.schema.js";
 export * from "./schemas/scenario.schema.js";
 export * from "./schemas/scenario-membership.schema.js";
 export * from "./schemas/anomaly.schema.js";
+export * from "./schemas/admin.schema.js";
 
 // Contracts
 export * from "./contracts/api.contract.js";
