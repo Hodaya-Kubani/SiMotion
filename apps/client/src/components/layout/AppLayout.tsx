@@ -1,21 +1,54 @@
 // המבנה הקבוע של האתר אחרי התחברות: סרגל עליון עם תפריט, ומתחתיו תוכן העמוד הנוכחי
-import { Alert, AppBar, Box, Button, Toolbar, Typography } from '@mui/material';
+import { useState } from 'react';
+import {
+  Alert,
+  AppBar,
+  Avatar,
+  Box,
+  Button,
+  Divider,
+  IconButton,
+  Menu,
+  MenuItem,
+  Toolbar,
+  Typography,
+} from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { SystemRole } from '@simotion/shared';
+import Logo from '../common/Logo';
 import { useLogoutMutation } from '../../services/api/authApi';
 import { baseApi } from '../../services/api/baseApi';
 import type { AppDispatch, RootState } from '../../store/store';
+
+// העיצוב של קישור בתפריט, כולל סימון העמוד הנוכחי
+const navLinkSx = {
+  color: 'text.secondary',
+  borderRadius: 0,
+  minHeight: 64,
+  px: { xs: 1, sm: 2 },
+  borderBottom: 2,
+  borderColor: 'transparent',
+  '&:hover': { color: 'text.primary' },
+  '&.active': { color: 'text.primary', borderColor: 'primary.main' },
+} as const;
 
 export default function AppLayout() {
   const user = useSelector((state: RootState) => state.auth.user);
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
 
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+
   const [logout, { isLoading, isError }] = useLogoutMutation();
+
+  const isAdmin = user?.systemRole === SystemRole.ADMIN;
+  const initials = `${user?.firstName.charAt(0) ?? ''}${user?.lastName.charAt(0) ?? ''}`;
 
   // מנתק את המשתמש, מנקה את המידע השמור ומעביר לעמוד ההתחברות
   const handleLogout = async () => {
+    setMenuAnchor(null);
+
     try {
       await logout().unwrap();
       dispatch(baseApi.util.resetApiState());
@@ -27,33 +60,85 @@ export default function AppLayout() {
 
   return (
     <Box sx={{ minHeight: '100vh' }}>
-      <AppBar position="static">
-        <Toolbar sx={{ gap: 2 }}>
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            SiMotion
-          </Typography>
+      <AppBar
+        position="sticky"
+        color="transparent"
+        elevation={0}
+        sx={{ bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider' }}
+      >
+        <Toolbar sx={{ gap: { xs: 1, sm: 3 } }}>
+          <Box
+            component={Link}
+            to="/"
+            aria-label="SiMotion home"
+            sx={{ display: 'inline-flex', textDecoration: 'none' }}
+          >
+            <Logo compactOnMobile />
+          </Box>
 
-          <Button color="inherit" component={NavLink} to="/" end>
-            Home
-          </Button>
-
-          <Button color="inherit" component={NavLink} to="/scenarios">
-            Scenarios
-          </Button>
-
-          {user?.systemRole === SystemRole.ADMIN && (
-            <Button color="inherit" component={NavLink} to="/admin">
-              Administration
+          <Box component="nav" aria-label="Main" sx={{ display: 'flex', flexGrow: 1 }}>
+            <Button
+              component={NavLink}
+              to="/"
+              end
+              sx={{ ...navLinkSx, display: { xs: 'none', sm: 'inline-flex' } }}
+            >
+              Home
             </Button>
-          )}
 
-          <Typography variant="body2">
-            {user?.firstName} {user?.lastName}
-          </Typography>
+            <Button component={NavLink} to="/scenarios" sx={navLinkSx}>
+              Scenarios
+            </Button>
 
-          <Button color="inherit" onClick={handleLogout} disabled={isLoading}>
-            {isLoading ? 'Signing out...' : 'Sign out'}
-          </Button>
+            {isAdmin && (
+              <Button component={NavLink} to="/admin" sx={navLinkSx}>
+                Administration
+              </Button>
+            )}
+          </Box>
+
+          <IconButton
+            aria-label="Account menu"
+            aria-haspopup="menu"
+            aria-expanded={menuAnchor !== null}
+            disabled={isLoading}
+            onClick={(event) => setMenuAnchor(event.currentTarget)}
+            sx={{ p: 0.5 }}
+          >
+            <Avatar
+              sx={{
+                width: 36,
+                height: 36,
+                fontSize: 14,
+                fontWeight: 600,
+                bgcolor: 'primary.main',
+                color: 'primary.contrastText',
+              }}
+            >
+              {initials.toUpperCase()}
+            </Avatar>
+          </IconButton>
+
+          <Menu
+            anchorEl={menuAnchor}
+            open={menuAnchor !== null}
+            onClose={() => setMenuAnchor(null)}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          >
+            <Box component="li" role="presentation" sx={{ px: 2, py: 1, minWidth: 200 }}>
+              <Typography sx={{ fontWeight: 600 }}>
+                {user?.firstName} {user?.lastName}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {user?.email}
+              </Typography>
+            </Box>
+
+            <Divider component="li" />
+
+            <MenuItem onClick={handleLogout}>Sign out</MenuItem>
+          </Menu>
         </Toolbar>
       </AppBar>
 

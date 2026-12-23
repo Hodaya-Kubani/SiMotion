@@ -1,10 +1,11 @@
 // עמוד ההתחברות: מציג את טופס ההתחברות והודעות על חשבון שממתין לאישור או נדחה
 // משתמש שכבר מחובר מועבר הלאה אוטומטית
-import { Alert, Box, Button, CircularProgress, Container, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, CircularProgress } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { SystemRole } from '@simotion/shared';
 import LoginForm from '../components/forms/LoginForm';
+import AuthCard from '../components/layout/AuthCard';
 import { useGetCurrentUserQuery } from '../services/api/authApi';
 import type { RootState } from '../store/store';
 
@@ -47,45 +48,24 @@ export default function LoginPage() {
   }
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        backgroundColor: 'background.default',
-      }}
-    >
-      <Container maxWidth="xs">
-        <Paper elevation={3} sx={{ p: 4 }}>
-          <Stack spacing={3}>
-            <Typography variant="h4" align="center">
-              SiMotion
-            </Typography>
+    <AuthCard title="Sign in to your account">
+      {status === 'pending' && (
+        <Alert severity="info">
+          Your account is awaiting administrator approval. Please try again later.
+        </Alert>
+      )}
 
-            <Typography variant="h6" align="center">
-              Sign in to your account
-            </Typography>
+      {status === 'rejected' && (
+        <Alert severity="error">
+          Your account access has been denied.
+        </Alert>
+      )}
 
-            {status === 'pending' && (
-              <Alert severity="info">
-                Your account is awaiting administrator approval. Please try again later.
-              </Alert>
-            )}
+      <LoginForm />
 
-            {status === 'rejected' && (
-              <Alert severity="error">
-                Your account access has been denied.
-              </Alert>
-            )}
-
-            <LoginForm />
-
-            <Button component={Link} to="/register">
-              Don&apos;t have an account? Register
-            </Button>
-          </Stack>
-        </Paper>
-      </Container>
-    </Box>
+      <Button component={Link} to="/register">
+        Don&apos;t have an account? Register
+      </Button>
+    </AuthCard>
   );
 }

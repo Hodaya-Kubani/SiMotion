@@ -1,6 +1,9 @@
-// מסגרת משותפת לעמודים שלפני הכניסה למערכת: כרטיס במרכז המסך עם שם המערכת וכותרת
+// מסגרת משותפת לעמודים שלפני הכניסה למערכת: איור מפה בצד אחד והתוכן בצד השני
+// במסכים צרים מוצג רק התוכן
 import type { ReactNode } from 'react';
-import { Box, Container, Paper, Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
+import Logo from '../common/Logo';
+import RouteMap from '../common/RouteMap';
 
 interface AuthCardProps {
   title: string;
@@ -12,27 +15,53 @@ export default function AuthCard({ title, children }: AuthCardProps) {
     <Box
       sx={{
         minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        backgroundColor: 'background.default',
-        py: 4,
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
       }}
     >
-      <Container maxWidth="xs">
-        <Paper elevation={3} sx={{ p: 4 }}>
-          <Stack spacing={3}>
-            <Typography variant="h4" align="center">
-              SiMotion
-            </Typography>
+      <Box
+        sx={{
+          display: { xs: 'none', md: 'block' },
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          overflow: 'hidden',
+          borderRight: 1,
+          borderColor: 'divider',
+        }}
+      >
+        <RouteMap />
 
-            <Typography variant="h6" component="h1" align="center">
-              {title}
-            </Typography>
+        <Typography
+          variant="h4"
+          component="p"
+          sx={{ position: 'absolute', left: 40, bottom: 40, maxWidth: 360 }}
+        >
+          Build a scenario. Watch it move.
+        </Typography>
+      </Box>
 
-            {children}
-          </Stack>
-        </Paper>
-      </Container>
+      <Box
+        component="main"
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          px: { xs: 2, sm: 4 },
+          py: 5,
+          bgcolor: 'background.paper',
+        }}
+      >
+        <Stack spacing={3} sx={{ width: '100%', maxWidth: 400 }}>
+          <Logo />
+
+          <Typography variant="h5" component="h1">
+            {title}
+          </Typography>
+
+          {children}
+        </Stack>
+      </Box>
     </Box>
   );
 }
