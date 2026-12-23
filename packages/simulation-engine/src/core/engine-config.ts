@@ -23,7 +23,6 @@ export const DEFAULT_ENGINE_CONFIG: Readonly<EngineConfig> = {
 
   proximityM: 50,
   collisionM: 10,
-  boundsBufferM: 20,
 };
 
 export function createEngineConfig(

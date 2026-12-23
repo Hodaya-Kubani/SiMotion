@@ -38,7 +38,6 @@ describe('EngineConfig', () => {
       { proximityM: 0 },
       { collisionM: 0 },
       { collisionM: 50 },
-      { boundsBufferM: -1 },
     ];
 
     for (const overrides of cases) {

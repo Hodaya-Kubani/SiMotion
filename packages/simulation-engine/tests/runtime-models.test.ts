@@ -105,16 +105,14 @@ describe('Runtime models', () => {
       ],
     };
 
-    const context = createRuntimeContext(
-      input,
-      [34, 32, 35, 33],
-    );
+    const context = createRuntimeContext(input);
 
     expect(context.status).toBe(
       SimulationRunStatus.INITIALIZING,
     );
     expect(context.currentTimeMs).toBe(0);
     expect(context.entities.size).toBe(1);
+    expect(context.boundary).toBeNull();
 
     expect(context.events.map(event => event.id)).toEqual([
       'event-1',
@@ -136,42 +134,72 @@ describe('Runtime models', () => {
 
     expect(input.events[0]?.id).toBe('event-3');
   });
+
   it('keeps runtime contexts independent', () => {
-  const input: SimulationInput = {
-    run: {
-      id: 'run-1',
-      durationMs: 5000,
-      playbackSpeed: 1,
-    },
-    scenario: {
-      id: 'scenario-1',
-      name: 'Test scenario',
-    },
-    entities: [makeEntity()],
-    events: [makeEvent('event-1', 1000)],
-  };
+    const input: SimulationInput = {
+      run: {
+        id: 'run-1',
+        durationMs: 5000,
+        playbackSpeed: 1,
+      },
+      scenario: {
+        id: 'scenario-1',
+        name: 'Test scenario',
+      },
+      entities: [makeEntity()],
+      events: [makeEvent('event-1', 1000)],
+    };
 
-  const first = createRuntimeContext(
-    input,
-    [34, 32, 35, 33],
-  );
+    const first = createRuntimeContext(input);
 
-  const second = createRuntimeContext(
-    {
+    const second = createRuntimeContext({
       ...input,
       run: { ...input.run, id: 'run-2' },
-    },
-    [34, 32, 35, 33],
-  );
+    });
 
-  first.entities.get('entity-1')!.speedMps = 20;
-  first.events[0]!.status = 'EXECUTED';
-  first.statistics.executedEvents = 1;
-  first.activeConditions.add('test-condition');
+    first.entities.get('entity-1')!.speedMps = 20;
+    first.events[0]!.status = 'EXECUTED';
+    first.statistics.executedEvents = 1;
+    first.activeConditions.add('test-condition');
 
-  expect(second.entities.get('entity-1')?.speedMps).toBe(0);
-  expect(second.events[0]?.status).toBe('PENDING');
-  expect(second.statistics.executedEvents).toBe(0);
-  expect(second.activeConditions.size).toBe(0);
-});
+    expect(second.entities.get('entity-1')?.speedMps).toBe(0);
+    expect(second.events[0]?.status).toBe('PENDING');
+    expect(second.statistics.executedEvents).toBe(0);
+    expect(second.activeConditions.size).toBe(0);
+  });
+  it('initializes and clones scenario boundary', () => {
+    const input: SimulationInput = {
+      run: {
+        id: 'run-1',
+        durationMs: 5000,
+        playbackSpeed: 1,
+      },
+      scenario: {
+        id: 'scenario-1',
+        name: 'Test scenario',
+        boundary: {
+          type: 'Polygon',
+          coordinates: [[
+            [34, 32],
+            [35, 32],
+            [35, 33],
+            [34, 33],
+            [34, 32],
+          ]],
+        },
+      },
+      entities: [makeEntity()],
+      events: [],
+    };
+
+    const context = createRuntimeContext(input);
+
+    expect(context.boundary).toEqual(input.scenario.boundary);
+    expect(context.boundary).not.toBe(input.scenario.boundary);
+
+    context.boundary!.coordinates[0]![0]![0] = 34.1;
+
+    expect(input.scenario.boundary?.coordinates[0]?.[0]?.[0])
+      .toBe(34);
+  });
 });

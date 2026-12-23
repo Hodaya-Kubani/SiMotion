@@ -16,7 +16,6 @@ export const engineConfigSchema = clockConfigSchema
 
     proximityM: z.number().positive(),
     collisionM: z.number().positive(),
-    boundsBufferM: z.number().nonnegative(),
   })
   .refine(
     (config) => config.minDurationMs <= config.maxDurationMs,
