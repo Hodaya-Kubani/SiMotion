@@ -1,5 +1,14 @@
+import type { EventEmitter } from 'node:events';
+import type { SimulationEngineEvents } from '../events/engine.events.js';
+import type { SimulationInput } from './simulation-input.types.js';
 import type { Geometry } from 'geojson';
-import type { Anomaly, EntityEventType } from '@simotion/shared';
+import type {
+  Anomaly,
+  EntityEventType,
+  SimulationResult,
+  SimulationRunStatus,
+} from '@simotion/shared';
+
 
 export type SimulationEngineErrorCode =
   | 'INVALID_RUN_TRANSITION'
@@ -42,13 +51,59 @@ export interface FiredEvent {
   payload: Record<string, unknown>;
 }
 
-export interface SimulationResultData {
+export type SimulationResultData = Omit<
+  SimulationResult,
+  'id' | 'createdAt'
+>;
+
+export type RuntimeStatistics = Pick<
+  SimulationResult,
+  | 'totalEntities'
+  | 'totalEvents'
+  | 'executedEvents'
+  | 'failedEvents'
+>;
+
+export interface RuntimeEntityDisplay {
+  color?: string;
+  visible?: boolean;
+  opacity?: number;
+  status?: string;
+}
+
+export interface RunSnapshot {
   runId: string;
-  totalEntities: number;
-  totalEvents: number;
-  executedEvents: number;
-  failedEvents: number;
-  totalAnomalies: number;
-  failureReason: string | null;
+  scenarioId: string;
+  status: SimulationRunStatus;
+  currentTimeMs: number;
+  durationMs: number;
+  playbackSpeed: number;
+
+  entities: Array<
+    TickDeltaPayload['entities'][number] & {
+      display: RuntimeEntityDisplay;
+    }
+  >;
+
   anomalies: Anomaly[];
+}
+
+export interface ISimulationEngine
+  extends EventEmitter<SimulationEngineEvents> {
+
+  start(input: SimulationInput): Promise<void>;
+
+  pause(runId: string): Promise<void>;
+
+  resume(runId: string): Promise<void>;
+
+  stop(runId: string): Promise<void>;
+
+  setSpeed(runId: string, speed: number): Promise<void>;
+
+  snapshot(runId: string): RunSnapshot | null;
+
+  releaseRun(runId: string): void;
+
+  shutdown(): Promise<void>;
 }

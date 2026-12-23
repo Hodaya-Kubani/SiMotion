@@ -1,24 +1,20 @@
-/**
- * Simulation Clock Service
- * Manages simulation time progression, tick calculations, and validation
- * of run duration and playback speed constraints.
- */
 import {
   ALLOWED_PLAYBACK_SPEEDS,
   DEFAULT_PLAYBACK_SPEED,
-  MAX_DURATION_MS,
-  MIN_DURATION_MS,
   TICK_MS,
+  durationSchema,
+  playbackSpeedSchema,
   type PlaybackSpeed,
 } from '@simotion/shared';
+
 import { SimulationEngineError } from '../types/engine.types.js';
 
-// Type definition for clock configuration
-export interface ClockConfig {
-  tickMs: number;
-  allowedSpeeds: readonly number[];
-  defaultSpeed: number;
-}
+import {
+  clockConfigSchema,
+  type ClockConfig,
+} from '../schemas/clock-config.schema.js';
+
+export type { ClockConfig } from '../schemas/clock-config.schema.js';
 
 // Default clock configuration values
 export const DEFAULT_CLOCK_CONFIG: ClockConfig = {
@@ -31,38 +27,39 @@ export const DEFAULT_CLOCK_CONFIG: ClockConfig = {
 export function validateRunConfig(
   durationMs: number,
   playbackSpeed: number,
-  config: ClockConfig = DEFAULT_CLOCK_CONFIG
+  config: ClockConfig = DEFAULT_CLOCK_CONFIG,
 ): asserts playbackSpeed is PlaybackSpeed {
-    if (
-      !Number.isSafeInteger(config.tickMs) ||
-      config.tickMs <= 0 ||
-      config.tickMs > 2_147_483_647
-  ) {
-      throw new SimulationEngineError(
-        'INVALID_INPUT',
-        'tickMs must be a valid positive timer interval'
-      );
+  const configResult = clockConfigSchema.safeParse(config);
+
+  if (!configResult.success) {
+    const isSpeedError = configResult.error.issues.every(
+      (issue) =>
+        issue.path[0] === 'allowedSpeeds' ||
+        issue.path[0] === 'defaultSpeed',
+    );
+
+    throw new SimulationEngineError(
+      isSpeedError ? 'INVALID_SPEED' : 'INVALID_INPUT',
+      configResult.error.issues
+        .map((issue) => issue.message)
+        .join('; '),
+    );
   }
-  if (
-    !Number.isSafeInteger(durationMs) ||
-    durationMs < MIN_DURATION_MS ||
-    durationMs > MAX_DURATION_MS
-  ) {
+
+  if (!durationSchema.safeParse(durationMs).success) {
     throw new SimulationEngineError(
       'INVALID_INPUT',
-      `durationMs must be between ${MIN_DURATION_MS} and ${MAX_DURATION_MS}`
+      'Invalid simulation duration',
     );
   }
 
   if (
-    !Number.isFinite(playbackSpeed) ||
-    playbackSpeed <= 0 ||
-    !ALLOWED_PLAYBACK_SPEEDS.some( speed => speed === playbackSpeed) ||
-    !config.allowedSpeeds.includes(playbackSpeed)
+    !playbackSpeedSchema.safeParse(playbackSpeed).success ||
+    !configResult.data.allowedSpeeds.includes(playbackSpeed)
   ) {
     throw new SimulationEngineError(
       'INVALID_SPEED',
-      `Unsupported playbackSpeed: ${playbackSpeed}`
+      `Unsupported playbackSpeed: ${playbackSpeed}`,
     );
   }
 }
