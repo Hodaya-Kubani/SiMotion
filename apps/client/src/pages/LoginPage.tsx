@@ -6,7 +6,6 @@ import { Link as RouterLink, Navigate, useLocation } from 'react-router-dom';
 import { SystemRole } from '@simotion/shared';
 import LoginForm from '../components/forms/LoginForm';
 import AuthCard from '../components/layout/AuthCard';
-import { AUTH_BACKGROUND } from '../graphics/authBackground';
 import { useGetCurrentUserQuery } from '../services/api/authApi';
 import type { RootState } from '../store/store';
 
@@ -38,14 +37,7 @@ export default function LoginPage() {
 
   if (isLoading) {
     return (
-      <Box
-        sx={{
-          display: 'grid',
-          placeItems: 'center',
-          minHeight: '100dvh',
-          background: AUTH_BACKGROUND,
-        }}
-      >
+      <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '100dvh' }}>
         <CircularProgress />
       </Box>
     );

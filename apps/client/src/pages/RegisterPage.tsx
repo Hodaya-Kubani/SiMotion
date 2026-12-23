@@ -17,6 +17,7 @@ export default function RegisterPage() {
     <AuthCard
       title="Create your account"
       subtitle="Enter your details to join the simulation platform"
+      layout="split"
     >
       <RegisterForm />
 

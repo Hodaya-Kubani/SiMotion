@@ -21,33 +21,36 @@ export default function AuthTextField({ icon, type, ...props }: AuthTextFieldPro
         '& .MuiInputLabel-root': {
           position: 'static',
           transform: 'none',
-          mb: 1,
+          mb: 0.5,
           fontSize: 13,
-          fontWeight: 500,
+          fontWeight: 600,
           lineHeight: 1.4,
-          '&, &.Mui-focused': { color: '#EEF8FA' },
+          '&, &.Mui-focused': { color: 'text.primary' },
           '&.Mui-error': { color: 'error.main' },
         },
-        '& .MuiOutlinedInput-notchedOutline': {
-          top: 0,
-          borderColor: '#355560',
-          '& legend': { display: 'none' },
-        },
+        // משאיר מהמסגרת רק קו תחתון
         '& .MuiOutlinedInput-root': {
-          height: 48,
-          borderRadius: '10px',
-          bgcolor: 'rgba(3, 10, 14, 0.75)',
-          fontSize: 14,
-          '&.Mui-focused:not(.Mui-error)': {
-            boxShadow: '0 0 0 3px rgba(0, 229, 255, 0.22), 0 0 24px rgba(0, 229, 255, 0.25)',
+          height: 'var(--auth-field-height, 46px)',
+          pl: '2px',
+          pr: 0,
+          borderRadius: 0,
+          fontSize: 16,
+          '& .MuiOutlinedInput-notchedOutline, &.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            top: 0,
+            borderWidth: '0 0 2px',
+            '& legend': { display: 'none' },
           },
-          '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderWidth: 1 },
+          '&:not(.Mui-focused, .Mui-error) .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#8B8F7E',
+          },
+          '&.Mui-focused:not(.Mui-error)': { boxShadow: '0 2px 0 #00E5FF' },
+          '&.Mui-focused.Mui-error': { boxShadow: '0 2px 0 #F87171' },
         },
-        // שומר על הרקע הכהה גם כשהדפדפן ממלא פרטים שמורים
+        // שומר על צבע הכרטיס גם כשהדפדפן ממלא פרטים שמורים
         '& .MuiOutlinedInput-input:-webkit-autofill': {
-          WebkitBoxShadow: '0 0 0 100px #050D11 inset',
-          WebkitTextFillColor: '#EEF8FA',
-          caretColor: '#EEF8FA',
+          WebkitBoxShadow: '0 0 0 100px #2B2D2F inset',
+          WebkitTextFillColor: '#F2F4F3',
+          caretColor: '#F2F4F3',
           borderRadius: 0,
         },
         '& .MuiFormHelperText-root': { mx: 0 },
@@ -56,20 +59,20 @@ export default function AuthTextField({ icon, type, ...props }: AuthTextFieldPro
         inputLabel: { shrink: true },
         input: {
           startAdornment: (
-            <InputAdornment position="start" sx={{ color: '#8199A1' }}>
+            <InputAdornment position="start" sx={{ color: 'text.secondary' }}>
               <LineIcon name={icon} />
             </InputAdornment>
           ),
           endAdornment: isPassword && (
             <InputAdornment position="end">
               <IconButton
-                edge="end"
                 aria-label={isVisible ? 'Hide password' : 'Show password'}
                 onClick={() => setIsVisible((current) => !current)}
                 sx={{
                   width: 40,
-                  height: 40,
-                  '&.Mui-focusVisible': { outline: '2px solid #FFFFFF', outlineOffset: '-2px' },
+                  height: 'min(40px, var(--auth-field-height, 46px))',
+                  borderRadius: 0,
+                  '&.Mui-focusVisible': { outline: '2px solid #00E5FF', outlineOffset: '-2px' },
                 }}
               >
                 <LineIcon name={isVisible ? 'eyeOff' : 'eye'} />
