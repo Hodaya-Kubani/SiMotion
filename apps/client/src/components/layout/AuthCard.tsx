@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import { keyframes } from '@mui/material/styles';
+import { AUTH_BACKGROUND } from '../../graphics/authBackground';
 import Logo from '../../graphics/Logo';
 import RouteMap from '../../graphics/RouteMap';
 
@@ -35,7 +36,16 @@ const primaryButtonStyles = {
     background: 'linear-gradient(90deg, #00E5FF, #5CF2E0)',
     boxShadow: '0 8px 30px rgba(0, 229, 255, 0.35)',
   },
-  '&:hover': { filter: 'brightness(1.1)' },
+  transition: 'filter 150ms ease-out, transform 150ms ease-out',
+  // רק במכשירים עם עכבר, כדי שההבהרה לא תיתקע אחרי נגיעה במסך
+  '@media (hover: hover)': {
+    '&:hover': { filter: 'brightness(1.1)' },
+  },
+  '&:active': { transform: 'scale(0.98)' },
+  [REDUCED_MOTION]: {
+    transition: 'none',
+    '&:active': { transform: 'none' },
+  },
   '&.Mui-focusVisible': { outline: '2px solid #FFFFFF', outlineOffset: '3px' },
   '&:not(.Mui-disabled)::before': {
     content: '""',
@@ -58,14 +68,14 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
     <Box
       sx={{
         position: 'relative',
-        minHeight: '100vh',
+        minHeight: '100dvh',
         display: 'grid',
         placeItems: 'center',
         overflow: 'hidden',
         px: 2.5,
         py: 7,
         color: '#EEF8FA',
-        background: 'radial-gradient(circle at 50% 48%, #0B3440 0%, #07171E 42%, #03080B 100%)',
+        background: AUTH_BACKGROUND,
       }}
     >
       <RouteMap />
@@ -91,13 +101,18 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
           sx={{
             p: { xs: 3, sm: 5 },
             borderRadius: '19px',
-            bgcolor: 'rgba(9, 22, 28, 0.86)',
-            backdropFilter: 'blur(18px)',
+            // כמעט אטום ובלי טשטוש: הרקע זז כל הזמן, וטשטוש היה מחושב מחדש בכל פריים
+            bgcolor: 'rgba(9, 22, 28, 0.94)',
             '& .MuiButton-contained': primaryButtonStyles,
             '& .MuiLink-root': {
               color: '#6FE9F8',
               textDecoration: 'none',
               '&:hover': { color: '#B8F6FD', textDecoration: 'underline' },
+              '&:focus-visible': {
+                outline: '2px solid #FFFFFF',
+                outlineOffset: '3px',
+                borderRadius: '2px',
+              },
             },
           }}
         >
@@ -105,7 +120,7 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
             <Logo height={45} />
           </Box>
 
-          <Box sx={{ textAlign: 'center' }}>
+          <Box sx={{ textAlign: 'center', pb: 1 }}>
             <Typography component="h1" sx={{ fontSize: 20, fontWeight: 500, color: '#C9E3E8' }}>
               {title}
             </Typography>

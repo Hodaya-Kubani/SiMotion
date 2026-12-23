@@ -25,7 +25,7 @@ export default function AuthTextField({ icon, type, ...props }: AuthTextFieldPro
           fontSize: 13,
           fontWeight: 500,
           lineHeight: 1.4,
-          color: '#EEF8FA',
+          '&, &.Mui-focused': { color: '#EEF8FA' },
           '&.Mui-error': { color: 'error.main' },
         },
         '& .MuiOutlinedInput-notchedOutline': {
@@ -43,6 +43,14 @@ export default function AuthTextField({ icon, type, ...props }: AuthTextFieldPro
           },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderWidth: 1 },
         },
+        // שומר על הרקע הכהה גם כשהדפדפן ממלא פרטים שמורים
+        '& .MuiOutlinedInput-input:-webkit-autofill': {
+          WebkitBoxShadow: '0 0 0 100px #050D11 inset',
+          WebkitTextFillColor: '#EEF8FA',
+          caretColor: '#EEF8FA',
+          borderRadius: 0,
+        },
+        '& .MuiFormHelperText-root': { mx: 0 },
       }}
       slotProps={{
         inputLabel: { shrink: true },
@@ -58,6 +66,11 @@ export default function AuthTextField({ icon, type, ...props }: AuthTextFieldPro
                 edge="end"
                 aria-label={isVisible ? 'Hide password' : 'Show password'}
                 onClick={() => setIsVisible((current) => !current)}
+                sx={{
+                  width: 40,
+                  height: 40,
+                  '&.Mui-focusVisible': { outline: '2px solid #FFFFFF', outlineOffset: '-2px' },
+                }}
               >
                 <LineIcon name={isVisible ? 'eyeOff' : 'eye'} />
               </IconButton>

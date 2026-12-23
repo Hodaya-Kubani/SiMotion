@@ -51,11 +51,17 @@ export default function AppLayout() {
 
     try {
       await logout().unwrap();
-      dispatch(baseApi.util.resetApiState());
-      navigate('/login', { replace: true });
-    } catch {
-      // The error is displayed below.
+    } catch (error) {
+      // 401 אומר שההתחברות כבר פגה, כלומר המשתמש ממילא מנותק
+      const isAlreadyLoggedOut =
+        error && typeof error === 'object' && 'status' in error && error.status === 401;
+
+      // בכל תקלה אחרת המשתמש עדיין מחובר, והודעת השגיאה מוצגת למטה
+      if (!isAlreadyLoggedOut) return;
     }
+
+    dispatch(baseApi.util.resetApiState());
+    navigate('/login', { replace: true });
   };
 
   return (
