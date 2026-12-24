@@ -135,23 +135,14 @@ export const scenarioRepository = {
     },
 
     /**
-     * Atomically updates a scenario when its version matches.
-     * Increments the version and returns the updated record,
-     * or null if no matching document exists.
+     * Updates the supplied editable scenario fields by ID.
+     * Returns the updated record or null if not found.
      */
-    async updateByIdAndVersion(
+    async updateById(
         scenarioId: string,
-        expectedVersion: number,
         data: UpdateScenarioData,
         session?: ClientSession,
     ): Promise<StoredScenario | null> {
-        if (
-            !Number.isSafeInteger(expectedVersion) ||
-            expectedVersion < 0
-        ) {
-            throw new Error('Invalid expected scenario version');
-        }
-
         const fields: UpdateScenarioData = {};
 
         if (data.name !== undefined) {
@@ -170,15 +161,9 @@ export const scenarioRepository = {
             throw new Error('No scenario fields provided for update');
         }
 
-        return ScenarioModel.findOneAndUpdate(
-            {
-                _id: scenarioId,
-                __v: expectedVersion,
-            },
-            {
-                $set: fields,
-                $inc: { __v: 1 },
-            },
+        return ScenarioModel.findByIdAndUpdate(
+            scenarioId,
+            { $set: fields },
             {
                 new: true,
                 runValidators: true,
