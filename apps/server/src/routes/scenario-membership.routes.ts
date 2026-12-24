@@ -1,17 +1,26 @@
 import { Router } from "express";
 
+import {
+    getScenarioMembers,
+    addScenarioMember,
+    updateScenarioMember,
+    removeScenarioMember,
+} from "../controllers/scenario-membership.controller.js";
+
 export const scenarioMembershipRouter = Router({
-  mergeParams: true,
+    mergeParams: true,
 });
 
-// שליפת המשתמשים המשויכים לתרחיש ותפקידיהם.
-// scenarioMembershipRouter.get("/", getScenarioMembers);
+scenarioMembershipRouter.get("/", getScenarioMembers);
 
-// הוספת משתמש לתרחיש והקצאת תפקיד.
-// scenarioMembershipRouter.post("/", addScenarioMember);
+scenarioMembershipRouter.post("/", addScenarioMember);
 
-// עדכון התפקיד של משתמש בתרחיש.
-// scenarioMembershipRouter.patch("/:userId", updateScenarioMember);
+scenarioMembershipRouter.patch(
+    "/:userId",
+    updateScenarioMember,
+);
 
-// הסרת שיוך המשתמש לתרחיש.
-// scenarioMembershipRouter.delete("/:userId", removeScenarioMember);
+scenarioMembershipRouter.delete(
+    "/:userId",
+    removeScenarioMember,
+);
