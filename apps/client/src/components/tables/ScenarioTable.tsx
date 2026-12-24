@@ -16,6 +16,7 @@ import { ScenarioRole, type ScenarioResponse } from '@simotion/shared';
 
 interface ScenarioTableProps {
   scenarios: ScenarioResponse[];
+  showRole?: boolean;
 }
 
 // הצבע של כל תפקיד בטבלה
@@ -27,6 +28,7 @@ const roleColors = {
 
 export default function ScenarioTable({
   scenarios,
+  showRole = true,
 }: ScenarioTableProps) {
   return (
     <TableContainer component={Paper} variant="outlined">
@@ -36,7 +38,7 @@ export default function ScenarioTable({
             <TableCell>Name</TableCell>
             <TableCell>Description</TableCell>
             <TableCell>Duration (min)</TableCell>
-            <TableCell>My role</TableCell>
+            {showRole && <TableCell>My role</TableCell>}
             <TableCell>Last updated</TableCell>
             <TableCell align="right">Actions</TableCell>
           </TableRow>
@@ -65,14 +67,20 @@ export default function ScenarioTable({
                 {Number((scenario.durationMs / 60_000).toFixed(2))}
               </TableCell>
 
-              <TableCell>
-                <Chip
-                  label={scenario.myRole}
-                  color={roleColors[scenario.myRole]}
-                  size="small"
-                  variant="outlined"
-                />
-              </TableCell>
+              {showRole && (
+                <TableCell>
+                  {scenario.myRole ? (
+                    <Chip
+                      label={scenario.myRole}
+                      color={roleColors[scenario.myRole]}
+                      size="small"
+                      variant="outlined"
+                    />
+                  ) : (
+                    '—'
+                  )}
+                </TableCell>
+              )}
 
               <TableCell>
                 {new Date(scenario.updatedAt).toLocaleString('en-GB')}

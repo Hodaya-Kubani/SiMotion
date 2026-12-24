@@ -1,287 +1,119 @@
 # SiMotion Simulation Engine
 
-## Overview
+Independent, in-memory TypeScript simulation engine for SiMotion.
 
-`@simotion/simulation-engine` is an independent, in-memory simulation
-engine package for the SiMotion platform.
-
-This package currently implements the initial simulation engine
-foundation as part of Issue #7 (M1-05).
-
-The engine depends on `@simotion/shared` for shared domain contracts,
-types, enums, and simulation constants.
-
-It does not depend on Express, Mongoose, MongoDB, Socket.IO, or
-the SiMotion server application.
-
-## Architecture
-
-```text
-@simotion/server
-        |
-        v
-@simotion/simulation-engine
-        |
-        v
-@simotion/shared
-```
-
-The engine is responsible for simulation runtime logic.
-External communication, persistence, and API handling belong
-to the server layer.
+The engine consumes scenario data from the server and uses
+`@simotion/shared` for domain contracts. Database access,
+authentication, persistence, and network communication are
+the responsibility of the server.
 
 ## Package Structure
 
-```text
-simulation-engine/
-├── src/
-│   ├── core/
-│   │   └── simulation-engine.ts
-│   ├── events/
-│   │   └── engine.events.ts
-│   ├── services/
-│   │   └── simulation-clock.ts
-│   ├── types/
-│   │   └── engine.types.ts
-│   └── index.ts
-├── fixtures/
-│   └── manual.ts
-├── tests/
-│   └── simulation-engine.test.ts
-├── package.json
-├── tsconfig.json
-└── README.md
-```
+| Directory | Responsibility |
+| --- | --- |
+| `src/core` | Engine orchestration and configuration |
+| `src/domain` | Internal runtime models and initialization |
+| `src/events` | Typed engine events |
+| `src/schemas` | Zod configuration validation |
+| `src/services` | Simulation services |
+| `src/types` | Input types, interfaces, and contracts |
+| `src/utils` | Geospatial utilities |
+| `fixtures` | Manual development fixtures |
+| `tests` | Unit tests |
 
-## Current Capabilities
-
-- Independent TypeScript package with JavaScript and declaration output.
-- Public API exposed through `src/index.ts`.
-- Typed Node.js EventEmitter.
-- Domain-specific errors using `SimulationEngineError`.
-- Simulation clock configuration and validation.
-- Playback speed validation against Shared constants.
-- Simulation time progression and duration clamping.
-- Bounded synthetic development fixture.
-- Prevention of overlapping fixture runs on the same engine instance.
-- Timer cleanup after successful fixture completion.
-- Sequential fixture execution.
-- Automated unit tests using Vitest.
-
-## Simulation Clock
-
-The default clock configuration is based on constants defined
-in `@simotion/shared`.
+## Engine Configuration
 
 | Parameter | Default / Allowed Values |
 | --- | --- |
-| Tick interval | 100 ms |
-| Default playback speed | 1 |
-| Allowed playback speeds | 0.5, 1, 2, 5, 10 |
-| Minimum duration | 1000 ms |
-| Maximum duration | 86400000 ms |
+| `tickMs` | 100 ms |
+| `defaultSpeed` | 1 |
+| `allowedSpeeds` | 0.5, 0.75, 1, 1.25, 1.5, 2 |
+| `minDurationMs` | 1000 ms |
+| `maxDurationMs` | 86400000 ms |
+| `maxEntities` | 200 |
+| `proximityM` | 50 m |
+| `collisionM` | 10 m |
 
-Simulation time advances according to:
+Configuration is validated using Zod.
+Overrides are supported through `createEngineConfig`.
 
-```text
-nextTimeMs = min(
-  currentTimeMs + tickMs * playbackSpeed,
-  durationMs
-)
-```
+## Simulation Clock
 
-Custom clock configurations must use valid timer intervals
-and supported playback speeds.
+- Deterministic simulation time progression.
+- Playback speed and final tick clamping.
+- Accurate time delta calculation through ClockTick.
+- Independent timer management for each runtime context.
+- Duplicate timer prevention and timer cleanup.
+
+The development fixture uses SimulationClock.
+Production lifecycle controls remain pending.
+
+## Runtime State
+
+- `SimulationInput` represents the data received from the server.
+- `RuntimeEntity` represents mutable entity state.
+- `RuntimeEvent` represents scheduled event execution state.
+- `RuntimeContext` stores the state of a simulation run.
+
+Runtime initialization uses deep cloning to preserve original
+input data and isolate simulation contexts.
+
+## Geospatial Utilities
+
+Geographic calculations use Turf.js and GeoJSON:
+
+- Distance in meters.
+- Destination coordinates.
+- Geographic midpoint.
+- Point-in-polygon checks.
+- Scenario boundary checks.
+
+### Scenario Boundary
+
+`SimulationInput.scenario.boundary` is an optional GeoJSON Polygon.
+
+- Points on the boundary are considered inside.
+- Boundary checks are skipped when no boundary is provided.
+- No automatic bounding box or additional buffer is applied.
 
 ## Engine Events
 
-| Event | Purpose | Emitted by Current Fixture |
-| --- | --- | --- |
-| status | Reports simulation lifecycle status | Yes |
-| tick | Reports simulation time and entity updates | Yes |
-| event | Reports an executed simulation event | No |
-| anomaly | Reports a detected anomaly | No |
-| complete | Reports final simulation status and result | Yes |
-
-All five event contracts are defined and typed.
-
-The `event` and `anomaly` contracts are available for future
-implementation but are not emitted by the current fixture.
-
-## Public API
-
-The package exposes:
-
-- `SimulationEngine`
-- `SimulationClock`
-- `SimulationEngineError`
-- `SimulationEngineErrorCode`
-- `SimulationEngineEvents`
-- `SimulationResultData`
-- `TickDeltaPayload`
-- `FiredEvent`
-- `EngineStatusPayload`
-- `EngineAnomalyPayload`
-- `EngineCompletePayload`
-- `DevFixtureOptions`
-- `ClockConfig`
-- `DEFAULT_CLOCK_CONFIG`
-- `validateRunConfig`
-- `computeNextTimeMs`
-
-Consumers should import from the package public entry point
-rather than internal source files.
-
-## Development Fixture
-
-The development fixture demonstrates basic simulation time
-progression and typed event emission.
-
-```typescript
-import { SimulationEngine } from '@simotion/simulation-engine';
-
-const engine = new SimulationEngine();
-
-engine.on('status', (payload) => {
-  console.log(payload);
-});
-
-engine.on('tick', (delta) => {
-  console.log(delta.currentTimeMs);
-});
-
-engine.on('complete', (payload) => {
-  console.log(payload.result);
-});
-
-engine.runDevFixture({
-  runId: 'dev-fixture-run-1',
-  durationMs: 1000,
-  playbackSpeed: 1,
-});
-```
-
-Expected lifecycle:
-
-```text
-RUNNING
-   |
-   v
-tick: 100 ms
-tick: 200 ms
-...
-tick: 1000 ms
-   |
-   v
-COMPLETED
-   |
-   v
-complete
-```
-
-The fixture uses synthetic data and does not execute real
-scenario entities or simulation events.
-
-## Domain Errors
-
-The engine defines the following error codes:
-
-- `INVALID_RUN_TRANSITION`
-- `INVALID_SPEED`
-- `MAX_ENTITIES_EXCEEDED`
-- `RUN_NOT_FOUND`
-- `RUN_ALREADY_EXISTS`
-- `INVALID_INPUT`
-
-Not all error codes are used by the current foundation.
-
-Errors are exposed through `SimulationEngineError`.
-The consuming application is responsible for handling and logging them.
-
-## Current Limitations
-
-This package is an initial foundation, not a complete
-production simulation engine.
-
-The following capabilities are not implemented yet:
-
-- Full production simulation lifecycle.
-- Scenario initialization and runtime entity management.
-- Entity movement and geographic calculations.
-- Simulation event execution.
-- Anomaly detection.
-- Real simulation result aggregation.
-- Multiple concurrent runs within a single engine instance.
-- Production pause, resume, stop, and speed-change operations.
-- Snapshot, run release, and shutdown operations.
-
-The existing `pause`, `resume`, `stop`, and `setSpeed`
-methods explicitly throw domain errors because they are
-not implemented in this milestone.
-
-The fixture emits synthetic results containing zero counters
-and an empty anomaly array.
-
-## Development Commands
-
-Run the following commands from the monorepo root.
-
-### Build Shared
-
-```bash
-npm run build -w @simotion/shared
-```
-
-### Type Check
-
-```bash
-npm run typecheck -w @simotion/simulation-engine
-```
-
-### Build
-
-```bash
-npm run build -w @simotion/simulation-engine
-```
-
-### Run Unit Tests
-
-```bash
-npm run test -w @simotion/simulation-engine
-```
-
-### Run Manual Fixture
-
-```bash
-npm run fixture -w @simotion/simulation-engine
-```
-
-On Windows PowerShell, use `npm.cmd` if script execution
-policies prevent running `npm`.
-
-## Test Coverage
-
-The current foundation includes 12 unit tests covering:
-
-- Duration and playback speed validation.
-- Invalid fixture options.
-- Simulation time clamping.
-- Fixture lifecycle and event emission.
-- Timer cleanup.
-- Unimplemented control errors.
-- Public clock API.
-- Default fixture configuration.
-- Overlapping run prevention.
-- Empty run identifier validation.
-- Double-speed time progression.
-- Invalid clock configuration.
-- Sequential fixture execution.
+- `status` — lifecycle status.
+- `tick` — simulation time and entity updates.
+- `event` — executed simulation event.
+- `anomaly` — detected anomaly.
+- `complete` — final simulation result.
 
 ## Development Status
 
-- Issue: #7
-- Milestone task: M1-05
-- Phase: Foundation
+Implemented:
 
-Future development will extend this foundation according
-to the SiMotion system specification.
+- Engine foundation and development fixture.
+- Configuration and public interfaces.
+- Runtime models and initialization.
+- Geospatial utilities.
+- Unit tests.
+- Simulation clock and timer management.
+- Deterministic event scheduling with cursor-based event retrieval.
+
+Pending integration:
+
+- Full simulation lifecycle and runtime orchestration.
+- Event execution and scheduler integration into the runtime loop.
+- Entity movement.
+- Anomaly detection, including boundary warnings.
+- Result aggregation, snapshots, and resource management.
+
+## Development Commands
+
+Run from the monorepo root:
+
+```bash
+npm run build -w @simotion/shared
+npm run typecheck -w @simotion/simulation-engine
+npm run build -w @simotion/simulation-engine
+npm run test -w @simotion/simulation-engine
+npm run fixture -w @simotion/simulation-engine
+```
+
+Use `npm.cmd` on Windows PowerShell when required.

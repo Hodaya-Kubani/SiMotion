@@ -1,24 +1,21 @@
-/**
- * Simulation Clock Service
- * Manages simulation time progression, tick calculations, and validation
- * of run duration and playback speed constraints.
- */
+import type { RuntimeContext } from '../domain/runtime-context.js';
 import {
   ALLOWED_PLAYBACK_SPEEDS,
   DEFAULT_PLAYBACK_SPEED,
-  MAX_DURATION_MS,
-  MIN_DURATION_MS,
   TICK_MS,
+  durationSchema,
+  playbackSpeedSchema,
   type PlaybackSpeed,
 } from '@simotion/shared';
+
 import { SimulationEngineError } from '../types/engine.types.js';
 
-// Type definition for clock configuration
-export interface ClockConfig {
-  tickMs: number;
-  allowedSpeeds: readonly number[];
-  defaultSpeed: number;
-}
+import {
+  clockConfigSchema,
+  type ClockConfig,
+} from '../schemas/clock-config.schema.js';
+
+export type { ClockConfig } from '../schemas/clock-config.schema.js';
 
 // Default clock configuration values
 export const DEFAULT_CLOCK_CONFIG: ClockConfig = {
@@ -31,38 +28,39 @@ export const DEFAULT_CLOCK_CONFIG: ClockConfig = {
 export function validateRunConfig(
   durationMs: number,
   playbackSpeed: number,
-  config: ClockConfig = DEFAULT_CLOCK_CONFIG
+  config: ClockConfig = DEFAULT_CLOCK_CONFIG,
 ): asserts playbackSpeed is PlaybackSpeed {
-    if (
-      !Number.isSafeInteger(config.tickMs) ||
-      config.tickMs <= 0 ||
-      config.tickMs > 2_147_483_647
-  ) {
-      throw new SimulationEngineError(
-        'INVALID_INPUT',
-        'tickMs must be a valid positive timer interval'
-      );
+  const configResult = clockConfigSchema.safeParse(config);
+
+  if (!configResult.success) {
+    const isSpeedError = configResult.error.issues.every(
+      (issue) =>
+        issue.path[0] === 'allowedSpeeds' ||
+        issue.path[0] === 'defaultSpeed',
+    );
+
+    throw new SimulationEngineError(
+      isSpeedError ? 'INVALID_SPEED' : 'INVALID_INPUT',
+      configResult.error.issues
+        .map((issue) => issue.message)
+        .join('; '),
+    );
   }
-  if (
-    !Number.isSafeInteger(durationMs) ||
-    durationMs < MIN_DURATION_MS ||
-    durationMs > MAX_DURATION_MS
-  ) {
+
+  if (!durationSchema.safeParse(durationMs).success) {
     throw new SimulationEngineError(
       'INVALID_INPUT',
-      `durationMs must be between ${MIN_DURATION_MS} and ${MAX_DURATION_MS}`
+      'Invalid simulation duration',
     );
   }
 
   if (
-    !Number.isFinite(playbackSpeed) ||
-    playbackSpeed <= 0 ||
-    !ALLOWED_PLAYBACK_SPEEDS.some( speed => speed === playbackSpeed) ||
-    !config.allowedSpeeds.includes(playbackSpeed)
+    !playbackSpeedSchema.safeParse(playbackSpeed).success ||
+    !configResult.data.allowedSpeeds.includes(playbackSpeed)
   ) {
     throw new SimulationEngineError(
       'INVALID_SPEED',
-      `Unsupported playbackSpeed: ${playbackSpeed}`
+      `Unsupported playbackSpeed: ${playbackSpeed}`,
     );
   }
 }
@@ -76,6 +74,12 @@ export function computeNextTimeMs(
 ): number {
   const next = currentTimeMs + tickMs * playbackSpeed;
   return next >= durationMs ? durationMs : next;
+}
+
+export interface ClockTick {
+  previousTimeMs: number;
+  currentTimeMs: number;
+  deltaTimeMs: number;
 }
 
 // Manages simulation clock logic using default or custom configuration
@@ -105,5 +109,55 @@ export class SimulationClock {
       durationMs,
       this.config.tickMs
     );
+  }
+
+  //The function provides the engine services with the previous time, the current time, and the precise time difference between them.
+  public nextTick(
+    currentTimeMs: number,
+    playbackSpeed: number,
+    durationMs: number,
+  ): ClockTick {
+    const nextTimeMs = this.nextTimeMs(
+      currentTimeMs,
+      playbackSpeed,
+      durationMs,
+    );
+
+    return {
+      previousTimeMs: currentTimeMs,
+      currentTimeMs: nextTimeMs,
+      deltaTimeMs: nextTimeMs - currentTimeMs,
+    };
+  }
+
+  // Validates the run configuration, extracts the required timing fields, and starts a fixed-interval tick loop.
+  public startTimer(
+    context: Pick<RuntimeContext, 'timer' | 'durationMs' | 'playbackSpeed'>,
+    onTick: () => void,
+  ): void {
+    if (context.timer !== null) {
+      throw new SimulationEngineError(
+        'INVALID_RUN_TRANSITION',
+        'Simulation timer is already running',
+      );
+    }
+
+    validateRunConfig(
+      context.durationMs,
+      context.playbackSpeed,
+      this.config,
+    );
+
+    context.timer = setInterval(onTick, this.config.tickMs);
+  }
+
+  //stop the timer
+  public stopTimer(
+    context: Pick<RuntimeContext, 'timer'>,
+  ): void {
+    if (context.timer !== null) {
+      clearInterval(context.timer);
+      context.timer = null;
+    }
   }
 }

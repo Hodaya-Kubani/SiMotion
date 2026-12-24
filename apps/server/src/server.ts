@@ -7,19 +7,45 @@ import {
   disconnectDatabase,
 } from './config/database.js';
 import { logger } from './common/logger/logger.js';
+import { userRepository } from './dal/repositories/user.repository.js';
+import { scenarioRepository } from './dal/repositories/scenario.repository.js';
+import { scenarioMembershipRepository } from './dal/repositories/scenario-membership.repository.js';
 
 const server = createServer(app);
 
 let isShuttingDown = false;
 
+
+/**
+ * Connects to the database, ensures all required indexes exist,
+ * and starts the HTTP server.
+ */
 async function startServer(): Promise<void> {
-    await connectDatabase();
+  await connectDatabase();
 
-    if (isShuttingDown) return;
+  if (isShuttingDown) return;
 
-    server.listen(env.PORT, () => {
-      logger.info(`Server is running on port ${env.PORT}`);
-    });
+  await userRepository.ensureIndexes();
+
+  logger.info('User indexes ensured successfully');
+
+  if (isShuttingDown) return;
+
+  await scenarioRepository.ensureIndexes();
+
+  logger.info('Scenario indexes ensured successfully');
+
+  if (isShuttingDown) return;
+
+  await scenarioMembershipRepository.ensureIndexes();
+
+  logger.info('Scenario membership indexes ensured successfully');
+
+  if (isShuttingDown) return;
+
+  server.listen(env.PORT, () => {
+    logger.info(`Server is running on port ${env.PORT}`);
+  });
 }
 
 

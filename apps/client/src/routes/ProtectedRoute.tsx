@@ -17,7 +17,9 @@ export default function ProtectedRoute() {
     refetchOnReconnect: true,
   });
 
-  if (isFetching || status === 'checking') {
+  // מסך הטעינה מוצג רק בבדיקה הראשונה
+  // בדיקות חוזרות רצות ברקע, כדי שלא יאבדו שינויים שעוד לא נשמרו
+  if (!user && (isFetching || status === 'checking')) {
     return (
       <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '100vh' }}>
         <CircularProgress />
@@ -25,7 +27,7 @@ export default function ProtectedRoute() {
     );
   }
 
-  if (status === 'error') {
+  if (!user && status === 'error') {
     return (
       <Box sx={{ p: 3 }}>
         <Alert severity="error">Unable to verify your session.</Alert>
@@ -34,7 +36,7 @@ export default function ProtectedRoute() {
     );
   }
 
-  if (status !== 'authenticated' || !user || user.accountStatus !== AccountStatus.APPROVED) {
+  if (!user || user.accountStatus !== AccountStatus.APPROVED) {
     return (
       <Navigate
         to="/login"

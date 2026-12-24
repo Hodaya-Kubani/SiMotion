@@ -62,8 +62,6 @@ const authSlice = createSlice({
       .addMatcher(authApi.endpoints.getCurrentUser.matchRejected, (state, action) => {
         if (action.meta.condition) return;
 
-        state.user = null;
-
         const error = action.payload;
         const data = error && 'data' in error ? error.data : undefined;
 
@@ -90,6 +88,9 @@ const authSlice = createSlice({
             state.status =
               error?.status === 401 ? 'unauthenticated' : 'error';
         }
+
+        // בתקלה זמנית המשתמש נשאר מחובר, ורק תשובה ברורה מהשרת מנתקת אותו
+        if (state.status !== 'error') state.user = null;
       })
       .addMatcher(authApi.endpoints.login.matchFulfilled, (state, action) => {
         updateAuthState(state, action.payload.data);

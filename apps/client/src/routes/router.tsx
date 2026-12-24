@@ -5,6 +5,8 @@ import HomePage from '../pages/HomePage';
 import ScenariosPage from '../pages/ScenariosPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import LoginPage from '../pages/LoginPage';
+import RegisterPage from '../pages/RegisterPage';
+import PendingApprovalPage from '../pages/PendingApprovalPage';
 import AdminPage from '../pages/AdminPage';
 import ProtectedRoute from './ProtectedRoute';
 import AdminRoute from './AdminRoute';
@@ -15,6 +17,14 @@ export const router = createBrowserRouter([
   {
     path: '/login',
     element: <LoginPage />,
+  },
+  {
+    path: '/register',
+    element: <RegisterPage />,
+  },
+  {
+    path: '/pending-approval',
+    element: <PendingApprovalPage />,
   },
   {
     element: <ProtectedRoute />,

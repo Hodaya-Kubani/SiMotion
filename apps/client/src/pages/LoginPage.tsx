@@ -1,15 +1,17 @@
 // עמוד ההתחברות: מציג את טופס ההתחברות והודעות על חשבון שממתין לאישור או נדחה
 // משתמש שכבר מחובר מועבר הלאה אוטומטית
-import { Alert, Box, CircularProgress, Container, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Box, CircularProgress, Link, Typography } from '@mui/material';
 import { useSelector } from 'react-redux';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link as RouterLink, Navigate, useLocation } from 'react-router-dom';
+import { SystemRole } from '@simotion/shared';
 import LoginForm from '../components/forms/LoginForm';
+import AuthCard from '../components/layout/AuthCard';
 import { useGetCurrentUserQuery } from '../services/api/authApi';
 import type { RootState } from '../store/store';
 
 export default function LoginPage() {
   const location = useLocation();
-  const status = useSelector((state: RootState) => state.auth.status);
+  const { user, status } = useSelector((state: RootState) => state.auth);
 
   const { isLoading, isFetching } = useGetCurrentUserQuery(undefined, {
     refetchOnMountOrArgChange: true,
@@ -17,18 +19,25 @@ export default function LoginPage() {
 
   const from = location.state?.from;
 
-  // לאן עוברים אחרי ההתחברות: לעמוד שביקשו קודם אם הכתובת בטוחה, אחרת לרשימת התרחישים
+  const isAdmin = user?.systemRole === SystemRole.ADMIN;
+
+  // לאן עוברים אחרי ההתחברות: לעמוד שביקשו קודם אם הכתובת בטוחה
+  // אחרת מנהל עובר לעמוד הניהול, וכל השאר לרשימת התרחישים
   const destination =
     typeof from === 'string' &&
+      from !== '/' &&
       from.startsWith('/') &&
       !from.startsWith('//') &&
-      !from.includes('\\')
+      !from.includes('\\') &&
+      (isAdmin || !/^\/admin(?:[/?#]|$)/.test(from))
       ? from
-      : '/scenarios';
+      : isAdmin
+        ? '/admin'
+        : '/scenarios';
 
   if (isLoading) {
     return (
-      <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '100vh' }}>
+      <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '100dvh' }}>
         <CircularProgress />
       </Box>
     );
@@ -39,41 +48,27 @@ export default function LoginPage() {
   }
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        backgroundColor: 'background.default',
-      }}
-    >
-      <Container maxWidth="xs">
-        <Paper elevation={3} sx={{ p: 4 }}>
-          <Stack spacing={3}>
-            <Typography variant="h4" align="center">
-              SiMotion
-            </Typography>
+    <AuthCard title="Sign in to your account">
+      {status === 'pending' && (
+        <Alert severity="info">
+          Your account is awaiting administrator approval. Please try again later.
+        </Alert>
+      )}
 
-            <Typography variant="h6" align="center">
-              Sign in to your account
-            </Typography>
+      {status === 'rejected' && (
+        <Alert severity="error">
+          Your account access has been denied.
+        </Alert>
+      )}
 
-            {status === 'pending' && (
-              <Alert severity="info">
-                Your account is awaiting administrator approval.
-              </Alert>
-            )}
+      <LoginForm />
 
-            {status === 'rejected' && (
-              <Alert severity="error">
-                Your account access has been denied.
-              </Alert>
-            )}
-
-            <LoginForm />
-          </Stack>
-        </Paper>
-      </Container>
-    </Box>
+      <Typography variant="body2" color="textSecondary" align="center">
+        Don&apos;t have an account?{' '}
+        <Link component={RouterLink} to="/register">
+          Register
+        </Link>
+      </Typography>
+    </AuthCard>
   );
 }

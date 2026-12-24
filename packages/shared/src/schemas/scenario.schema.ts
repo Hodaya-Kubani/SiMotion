@@ -42,7 +42,7 @@ export type Scenario = z.infer<typeof scenarioSchema>;
 // Scenario Response
 
 export const scenarioResponseSchema = scenarioSchema.extend({
-  myRole: scenarioRoleSchema,
+  myRole: scenarioRoleSchema.nullable(),
 });
 
 export type ScenarioResponse = z.infer<
