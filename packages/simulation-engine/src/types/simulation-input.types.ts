@@ -5,10 +5,14 @@ import type {
   EntityEvent,
 } from '@simotion/shared';
 
+import type { Polygon } from 'geojson';
+
 export interface SimulationInput {
   run: Pick<SimulationRun, 'id' | 'durationMs' | 'playbackSpeed'>;
 
-  scenario: Pick<Scenario, 'id' | 'name'>;
+  scenario: Pick<Scenario, 'id' | 'name'> & {
+    boundary?: Polygon;
+  };
 
   entities: Entity[];
 
