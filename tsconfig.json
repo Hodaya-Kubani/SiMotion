@@ -1,0 +1,17 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/shared"
+    },
+    {
+      "path": "./packages/simulation-engine"
+    },
+    {
+      "path": "./apps/server"
+    },
+    {
+      "path": "./apps/client"
+    }
+  ]
+}

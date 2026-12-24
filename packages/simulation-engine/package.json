@@ -16,7 +16,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "fixture": "npm run build && node fixtures/manual.ts"
+    "fixture": "npm run build && node fixtures/manual.ts",
+    "dev": "tsc -p tsconfig.json --watch"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",

@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "description": "Fullstack geographic scenario simulation platform for creating, managing, and running real-time map scenarios.",
   "scripts": {
+    "build": "npm run build -w @simotion/shared && npm run build -w @simotion/simulation-engine && npm run build -w @simotion/server && npm run build -w @simotion/client",
+    "typecheck": "npm run build -w @simotion/shared && npm run typecheck -w @simotion/simulation-engine && npm run typecheck -w @simotion/server && npm run typecheck -w @simotion/client",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
