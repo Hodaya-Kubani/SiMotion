@@ -1,13 +1,17 @@
 import { EventEmitter } from 'node:events';
 import { SimulationRunStatus } from '@simotion/shared';
+
+import type { RuntimeContext } from '../domain/runtime-context.js';
 import type { SimulationEngineEvents } from '../events/engine.events.js';
+
 import {
   SimulationEngineError,
   type SimulationResultData,
   type TickDeltaPayload,
 } from '../types/engine.types.js';
+
 import {
-  computeNextTimeMs,
+  SimulationClock,
   DEFAULT_CLOCK_CONFIG,
   validateRunConfig,
   type ClockConfig,
@@ -21,37 +25,49 @@ export interface DevFixtureOptions {
 }
 
 /**
- * Minimal in-memory engine foundation for M1-05 (Issue #7).
- * Does not implement full ISimulationEngine lifecycle controls.
+ * In-memory simulation engine with a development fixture.
+ * Full simulation lifecycle controls are not implemented yet.
  */
 export class SimulationEngine extends EventEmitter<SimulationEngineEvents> {
-      private timer: ReturnType<typeof setInterval> | null = null;
-      private isFinished = false;
-      private isRunning = false;
+  private isFinished = false;
+  private isRunning = false;
 
-      public runDevFixture(options: DevFixtureOptions): void {
-      if (this.isRunning) {
+  public runDevFixture(options: DevFixtureOptions): void {
+    if (this.isRunning) {
       throw new SimulationEngineError(
         'INVALID_RUN_TRANSITION',
-        'A development fixture is already running'
+        'A development fixture is already running',
       );
     }
 
     if (!options.runId.trim()) {
       throw new SimulationEngineError(
         'INVALID_INPUT',
-        'runId must not be empty'
+        'runId must not be empty',
       );
     }
+
     const clockConfig = options.clockConfig ?? DEFAULT_CLOCK_CONFIG;
     const durationMs = options.durationMs ?? 1000;
     const playbackSpeed = options.playbackSpeed ?? clockConfig.defaultSpeed;
 
     validateRunConfig(durationMs, playbackSpeed, clockConfig);
+
+    const clock = new SimulationClock(clockConfig);
+
+    const timerContext: Pick<
+      RuntimeContext,
+      'timer' | 'durationMs' | 'playbackSpeed'
+    > = {
+      timer: null,
+      durationMs,
+      playbackSpeed,
+    };
+
     this.isRunning = true;
+    this.isFinished = false;
 
     let currentTimeMs = 0;
-    this.isFinished = false;
 
     this.emit('status', {
       runId: options.runId,
@@ -60,29 +76,29 @@ export class SimulationEngine extends EventEmitter<SimulationEngineEvents> {
       playbackSpeed,
     });
 
-    this.timer = setInterval(() => {
+    clock.startTimer(timerContext, () => {
       if (this.isFinished) {
-        this.clearTimer();
+        clock.stopTimer(timerContext);
         return;
       }
 
-      currentTimeMs = computeNextTimeMs(
+      currentTimeMs = clock.nextTick(
         currentTimeMs,
         playbackSpeed,
         durationMs,
-        clockConfig.tickMs
-      );
+      ).currentTimeMs;
 
       const delta: TickDeltaPayload = {
         runId: options.runId,
         currentTimeMs,
         entities: [],
       };
+
       this.emit('tick', delta);
 
       if (currentTimeMs >= durationMs) {
         this.isFinished = true;
-        this.clearTimer();
+        clock.stopTimer(timerContext);
 
         this.emit('status', {
           runId: options.runId,
@@ -101,49 +117,44 @@ export class SimulationEngine extends EventEmitter<SimulationEngineEvents> {
           failureReason: null,
           anomalies: [],
         };
+
         this.emit('complete', {
           runId: options.runId,
           status: 'COMPLETED',
           currentTimeMs,
           result,
         });
+
         this.isRunning = false;
       }
-    }, clockConfig.tickMs);
+    });
   }
 
   public pause(): never {
     throw new SimulationEngineError(
       'INVALID_RUN_TRANSITION',
-      'pause is not implemented in M1-05'
+      'pause is not implemented in M1-05',
     );
   }
 
   public resume(): never {
     throw new SimulationEngineError(
       'INVALID_RUN_TRANSITION',
-      'resume is not implemented in M1-05'
+      'resume is not implemented in M1-05',
     );
   }
 
   public stop(): never {
     throw new SimulationEngineError(
       'INVALID_RUN_TRANSITION',
-      'stop is not implemented in M1-05'
+      'stop is not implemented in M1-05',
     );
   }
 
   public setSpeed(): never {
     throw new SimulationEngineError(
       'INVALID_SPEED',
-      'setSpeed is not implemented in M1-05'
+      'setSpeed is not implemented in M1-05',
     );
-  }
-
-  private clearTimer(): void {
-    if (this.timer !== null) {
-      clearInterval(this.timer);
-      this.timer = null;
-    }
   }
 }

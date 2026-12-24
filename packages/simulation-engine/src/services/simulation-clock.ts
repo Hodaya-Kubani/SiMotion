@@ -1,3 +1,4 @@
+import type { RuntimeContext } from '../domain/runtime-context.js';
 import {
   ALLOWED_PLAYBACK_SPEEDS,
   DEFAULT_PLAYBACK_SPEED,
@@ -75,6 +76,12 @@ export function computeNextTimeMs(
   return next >= durationMs ? durationMs : next;
 }
 
+export interface ClockTick {
+  previousTimeMs: number;
+  currentTimeMs: number;
+  deltaTimeMs: number;
+}
+
 // Manages simulation clock logic using default or custom configuration
 export class SimulationClock {
   public readonly config: ClockConfig;
@@ -102,5 +109,55 @@ export class SimulationClock {
       durationMs,
       this.config.tickMs
     );
+  }
+
+  //The function provides the engine services with the previous time, the current time, and the precise time difference between them.
+  public nextTick(
+    currentTimeMs: number,
+    playbackSpeed: number,
+    durationMs: number,
+  ): ClockTick {
+    const nextTimeMs = this.nextTimeMs(
+      currentTimeMs,
+      playbackSpeed,
+      durationMs,
+    );
+
+    return {
+      previousTimeMs: currentTimeMs,
+      currentTimeMs: nextTimeMs,
+      deltaTimeMs: nextTimeMs - currentTimeMs,
+    };
+  }
+
+  // Validates the run configuration, extracts the required timing fields, and starts a fixed-interval tick loop.
+  public startTimer(
+    context: Pick<RuntimeContext, 'timer' | 'durationMs' | 'playbackSpeed'>,
+    onTick: () => void,
+  ): void {
+    if (context.timer !== null) {
+      throw new SimulationEngineError(
+        'INVALID_RUN_TRANSITION',
+        'Simulation timer is already running',
+      );
+    }
+
+    validateRunConfig(
+      context.durationMs,
+      context.playbackSpeed,
+      this.config,
+    );
+
+    context.timer = setInterval(onTick, this.config.tickMs);
+  }
+
+  //stop the timer
+  public stopTimer(
+    context: Pick<RuntimeContext, 'timer'>,
+  ): void {
+    if (context.timer !== null) {
+      clearInterval(context.timer);
+      context.timer = null;
+    }
   }
 }
