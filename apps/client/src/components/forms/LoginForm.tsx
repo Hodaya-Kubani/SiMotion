@@ -1,7 +1,10 @@
-// טופס ההתחברות: שדות אימייל וסיסמה, בדיקת תקינות והצגת שגיאות
-import { Alert, Box, Button, Stack, TextField } from '@mui/material';
+// טופס ההתחברות: שם משתמש או אימייל, וסיסמה, בדיקת תקינות והצגת שגיאות
+import { Alert, Box, Button, Stack } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useNavigate } from 'react-router-dom';
+import AuthTextField from './AuthTextField';
+import LineIcon from '../../graphics/LineIcon';
 import { useLoginMutation } from '../../services/api/authApi';
 import {
   ApiErrorCode,
@@ -10,6 +13,7 @@ import {
 } from '@simotion/shared';
 
 export default function LoginForm() {
+  const navigate = useNavigate();
   const [login, { isLoading }] = useLoginMutation();
 
   const {
@@ -20,7 +24,7 @@ export default function LoginForm() {
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: '',
+      identifier: '',
       password: '',
     },
   });
@@ -39,12 +43,12 @@ export default function LoginForm() {
 
           switch (data.code) {
             case ApiErrorCode.INVALID_CREDENTIALS:
-              message = 'Invalid email or password.';
+              message = 'Invalid username, email or password.';
               break;
 
             case ApiErrorCode.ACCOUNT_PENDING:
-              message = 'Your account is awaiting administrator approval.';
-              break;
+              navigate('/pending-approval');
+              return;
 
             case ApiErrorCode.ACCOUNT_REJECTED:
               message = 'Your account access has been denied.';
@@ -67,23 +71,22 @@ export default function LoginForm() {
 
   return (
     <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <Stack spacing={3}>
+      <Stack spacing={2.5}>
         {errors.root?.server && <Alert severity="error">{errors.root.server.message}</Alert>}
 
         <Controller
-          name="email"
+          name="identifier"
           control={control}
           render={({ field: { ref, ...field } }) => (
-            <TextField
+            <AuthTextField
               {...field}
               inputRef={ref}
-              label="Email"
-              type="email"
-              autoComplete="email"
-              fullWidth
+              icon="person"
+              label="Username or email"
+              autoComplete="username"
               disabled={isLoading}
-              error={!!errors.email}
-              helperText={errors.email?.message}
+              error={!!errors.identifier}
+              helperText={errors.identifier && 'Enter a valid username or email.'}
             />
           )}
         />
@@ -92,21 +95,32 @@ export default function LoginForm() {
           name="password"
           control={control}
           render={({ field: { ref, ...field } }) => (
-            <TextField
+            <AuthTextField
               {...field}
               inputRef={ref}
+              icon="lock"
               label="Password"
               type="password"
               autoComplete="current-password"
-              fullWidth
               disabled={isLoading}
               error={!!errors.password}
-              helperText={errors.password?.message}
+              helperText={
+                errors.password?.type === 'too_small'
+                  ? 'Enter your password.'
+                  : errors.password?.message
+              }
             />
           )}
         />
 
-        <Button type="submit" variant="contained" fullWidth disabled={isLoading}>
+        <Button
+          type="submit"
+          variant="contained"
+          size="large"
+          fullWidth
+          disabled={isLoading}
+          endIcon={<LineIcon name="arrow" />}
+        >
           {isLoading ? 'Signing in...' : 'Sign in'}
         </Button>
       </Stack>
