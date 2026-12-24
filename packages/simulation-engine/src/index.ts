@@ -38,5 +38,7 @@ export type {
   SimulationInput,
 } from './types/simulation-input.types.js';
 
+export type { ClockTick } from './services/simulation-clock.js';
+
 //for fixture
 export type { DevFixtureOptions } from './core/simulation-engine.js';

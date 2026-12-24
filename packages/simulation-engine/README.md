@@ -37,6 +37,17 @@ the responsibility of the server.
 Configuration is validated using Zod.
 Overrides are supported through `createEngineConfig`.
 
+## Simulation Clock
+
+- Deterministic simulation time progression.
+- Playback speed and final tick clamping.
+- Accurate time delta calculation through ClockTick.
+- Independent timer management for each runtime context.
+- Duplicate timer prevention and timer cleanup.
+
+The development fixture uses SimulationClock.
+Production lifecycle controls remain pending.
+
 ## Runtime State
 
 - `SimulationInput` represents the data received from the server.
@@ -82,6 +93,7 @@ Implemented:
 - Runtime models and initialization.
 - Geospatial utilities.
 - Unit tests.
+- Simulation clock and timer management.
 
 Pending integration:
 
