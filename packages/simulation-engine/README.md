@@ -94,11 +94,12 @@ Implemented:
 - Geospatial utilities.
 - Unit tests.
 - Simulation clock and timer management.
+- Deterministic event scheduling with cursor-based event retrieval.
 
 Pending integration:
 
 - Full simulation lifecycle and runtime orchestration.
-- Event scheduling and execution.
+- Event execution and scheduler integration into the runtime loop.
 - Entity movement.
 - Anomaly detection, including boundary warnings.
 - Result aggregation, snapshots, and resource management.
