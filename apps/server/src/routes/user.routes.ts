@@ -1,21 +1,29 @@
 import { Router } from "express";
 
+import {
+    getUsers,
+    approveUser,
+    rejectUser,
+    blockUser,
+    unblockUser,
+} from "../controllers/user.controller.js";
+
+import { requireAuth } from
+    "../middleware/auth.middleware.js";
+
+import { requireAdmin } from
+    "../middleware/admin.middleware.js";
+
 export const userRouter = Router();
 
-// כל הנתיבים בקובץ מיועדים למנהל המערכת.
+userRouter.use(requireAuth, requireAdmin);
 
-// שליפת רשימת המשתמשים במערכת.
-// כולל אפשרות עתידית לסינון לפי סטטוס חשבון.
-// userRouter.get("/", getUsers);
+userRouter.get("/", getUsers);
 
-// אישור בקשת פתיחת חשבון.
-// userRouter.patch("/:userId/approve", approveUser);
+userRouter.patch("/:userId/approve", approveUser);
 
-// דחיית בקשת פתיחת חשבון.
-// userRouter.patch("/:userId/reject", rejectUser);
+userRouter.patch("/:userId/reject", rejectUser);
 
-// חסימת משתמש מגישה למערכת.
-// userRouter.patch("/:userId/block", blockUser);
+userRouter.patch("/:userId/block", blockUser);
 
-// ביטול חסימת משתמש.
-// userRouter.patch("/:userId/unblock", unblockUser);
+userRouter.patch("/:userId/unblock", unblockUser);
