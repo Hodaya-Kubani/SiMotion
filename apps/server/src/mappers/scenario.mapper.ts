@@ -1,7 +1,6 @@
 import type {
   Scenario,
   ScenarioResponse,
-  ScenarioRole,
 } from "@simotion/shared";
 
 type ScenarioSource = Pick<
@@ -17,7 +16,7 @@ type ScenarioSource = Pick<
 // המרת תרחיש למבנה התשובה של הלקוח.
 export function toScenarioResponse(
   scenario: ScenarioSource,
-  myRole: ScenarioRole,
+  myRole: ScenarioResponse["myRole"],
 ): ScenarioResponse {
   return {
     id: scenario._id.toString(),
