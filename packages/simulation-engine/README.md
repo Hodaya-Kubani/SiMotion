@@ -39,21 +39,20 @@ Overrides are supported through `createEngineConfig`.
 
 ## Simulation Clock
 
-- Deterministic simulation time progression.
-- Playback speed and final tick clamping.
-- Accurate time delta calculation through ClockTick.
-- Independent timer management for each runtime context.
-- Duplicate timer prevention and timer cleanup.
+- Deterministic time progression.
+- Configurable playback speeds.
+- Final tick clamping and accurate `ClockTick` time deltas.
+- Independent timer management.
+- Duplicate timer prevention and cleanup.
 
-The development fixture uses SimulationClock.
-Production lifecycle controls remain pending.
+The development fixture uses `SimulationClock`.
 
 ## Runtime State
 
-- `SimulationInput` represents the data received from the server.
-- `RuntimeEntity` represents mutable entity state.
-- `RuntimeEvent` represents scheduled event execution state.
-- `RuntimeContext` stores the state of a simulation run.
+- `SimulationInput` — data received from the server.
+- `RuntimeEntity` — mutable entity state.
+- `RuntimeEvent` — scheduled event execution state.
+- `RuntimeContext` — simulation run state.
 
 Runtime initialization uses deep cloning to preserve original
 input data and isolate simulation contexts.
@@ -65,16 +64,29 @@ Geographic calculations use Turf.js and GeoJSON:
 - Distance in meters.
 - Destination coordinates.
 - Geographic midpoint.
-- Point-in-polygon checks.
-- Scenario boundary checks.
+- Point-in-polygon checks, including polygon boundaries.
 
-### Scenario Boundary
+## Geographic Areas
 
-`SimulationInput.scenario.boundary` is an optional GeoJSON Polygon.
+Geographic entities of type `POLYGON` or `CIRCLE`
+require an `areaType`.
 
-- Points on the boundary are considered inside.
-- Boundary checks are skipped when no boundary is provided.
-- No automatic bounding box or additional buffer is applied.
+| Area type | Purpose |
+| --- | --- |
+| `RESTRICTED_AREA` | Restricted area |
+| `DANGER_ZONE` | Danger zone |
+| `SCENARIO_BOUNDARY` | Scenario boundary |
+
+Circles are represented as GeoJSON polygons.
+
+All geographic areas are provided through the entities
+collection in `SimulationInput`. The runtime entity
+preserves the original area type.
+
+No separate scenario boundary field, automatic bounding box,
+or additional boundary buffer is required.
+
+Area-based anomaly detection remains pending.
 
 ## Engine Events
 
@@ -92,17 +104,20 @@ Implemented:
 - Configuration and public interfaces.
 - Runtime models and initialization.
 - Geospatial utilities.
-- Unit tests.
+- Geographic area classification.
 - Simulation clock and timer management.
-- Deterministic event scheduling with cursor-based event retrieval.
+- Deterministic event scheduling.
+- Unit tests.
 
-Pending integration:
+Pending:
 
-- Full simulation lifecycle and runtime orchestration.
-- Event execution and scheduler integration into the runtime loop.
+- Event execution.
 - Entity movement.
-- Anomaly detection, including boundary warnings.
-- Result aggregation, snapshots, and resource management.
+- Anomaly detection.
+- Result aggregation.
+- Production runtime orchestration and lifecycle controls.
+- Snapshots and resource management.
+- Server and client integration for geographic area types.
 
 ## Development Commands
 

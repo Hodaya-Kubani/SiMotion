@@ -9,6 +9,7 @@ export * from "./enums/anomaly-severity.enum.js";
 export * from "./enums/api-error-code.enum.js";
 export * from './enums/entity-category.enum.js';
 export * from './enums/entity-type.enum.js';
+export * from './enums/area-type.enum.js';
 
 // Constants
 export * from "./constants/simulation.constants.js";

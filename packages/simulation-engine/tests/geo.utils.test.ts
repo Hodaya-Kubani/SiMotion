@@ -6,7 +6,6 @@ import {
   calculateDestination,
   calculateMidpoint,
   isPointInPolygon,
-  isOutsideScenarioBoundary,
 } from '../src/utils/geo.utils.js';
 
 const polygon: Polygon = {
@@ -59,19 +58,4 @@ describe('Geospatial utilities', () => {
     expect(isPointInPolygon([0, 0], polygon)).toBe(true);
   });
 
-  it('skips boundary checks when no boundary is defined', () => {
-    expect(isOutsideScenarioBoundary([3, 1], null))
-      .toBe(false);
-  });
-
-  it('detects points outside scenario boundaries', () => {
-    expect(isOutsideScenarioBoundary([3, 1], polygon))
-      .toBe(true);
-
-    expect(isOutsideScenarioBoundary([1, 1], polygon))
-      .toBe(false);
-
-    expect(isOutsideScenarioBoundary([0, 1], polygon))
-      .toBe(false);
-  });
 });

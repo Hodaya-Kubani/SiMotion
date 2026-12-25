@@ -43,16 +43,3 @@ export function isPointInPolygon(
     ignoreBoundary: false,
   });
 }
-
-// בודקת האם נקודה נמצאת מחוץ לגבול התרחיש.
-// כאשר לא הוגדר גבול, לא מזוהה חריגה.
-export function isOutsideScenarioBoundary(
-  position: Position,
-  boundary: Polygon | null,
-): boolean {
-  if (boundary === null) {
-    return false;
-  }
-
-  return !isPointInPolygon(position, boundary);
-}

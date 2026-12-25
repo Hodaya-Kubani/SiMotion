@@ -1,6 +1,6 @@
 //מייצג את מצב הישות בזיכרון במהלך הסימולציה.
 import type { Geometry, Position } from 'geojson';
-import type { EntityCategory, EntityType, Entity} from '@simotion/shared';
+import type { EntityCategory, EntityType, Entity, AreaType} from '@simotion/shared';
 import type { RuntimeEntityDisplay } from '../types/engine.types.js';
 
 export interface RuntimeEntity {
@@ -10,6 +10,7 @@ export interface RuntimeEntity {
   name: string;
   category: EntityCategory;
   type: EntityType;
+  areaType?: AreaType;
   geometry: Geometry;
   createdBy: string;
 
