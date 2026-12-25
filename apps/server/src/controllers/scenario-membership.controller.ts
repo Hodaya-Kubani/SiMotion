@@ -7,6 +7,7 @@ import {
     scenarioParamsSchema,
     adminUserParamsSchema,
     type ApiResponse,
+    type User,
     type ScenarioMember,
 } from "@simotion/shared";
 
@@ -17,7 +18,7 @@ const memberParamsSchema = scenarioParamsSchema.extend(
     adminUserParamsSchema.shape,
 );
 
-function getUserId(req: Request): string {
+function getUser(req: Request): User {
     if (!req.user) {
         throw new AppError("Authentication required", {
             statusCode: 401,
@@ -25,15 +26,15 @@ function getUserId(req: Request): string {
         });
     }
 
-    return req.user.id;
+    return req.user;
 }
 
 export async function getScenarioMembers(req: Request, res: Response): Promise<void> {
-    const currentUserId = getUserId(req);
+    const { id: currentUserId, systemRole } = getUser(req);
     const { scenarioId } = scenarioParamsSchema.parse(req.params);
 
     const members = await membershipService.getScenarioMembers(
-        currentUserId, scenarioId,
+        currentUserId, systemRole, scenarioId,
     );
 
     const response: ApiResponse<ScenarioMember[]> = {
@@ -46,12 +47,12 @@ export async function getScenarioMembers(req: Request, res: Response): Promise<v
 }
 
 export async function addScenarioMember(req: Request, res: Response): Promise<void> {
-    const currentUserId = getUserId(req);
+    const { id: currentUserId, systemRole } = getUser(req);
     const { scenarioId } = scenarioParamsSchema.parse(req.params);
     const input = addScenarioMemberSchema.parse(req.body);
 
     const member = await membershipService.addScenarioMember(
-        currentUserId, scenarioId, input,
+        currentUserId, systemRole, scenarioId, input,
     );
 
     const response: ApiResponse<ScenarioMember> = {
@@ -64,12 +65,12 @@ export async function addScenarioMember(req: Request, res: Response): Promise<vo
 }
 
 export async function updateScenarioMember(req: Request, res: Response): Promise<void> {
-    const currentUserId = getUserId(req);
+    const { id: currentUserId, systemRole } = getUser(req);
     const { scenarioId, userId } = memberParamsSchema.parse(req.params);
     const input = updateScenarioMemberSchema.parse(req.body);
 
     const member = await membershipService.updateScenarioMember(
-        currentUserId, scenarioId, userId, input,
+        currentUserId, systemRole, scenarioId, userId, input,
     );
 
     const response: ApiResponse<ScenarioMember> = {
@@ -82,11 +83,11 @@ export async function updateScenarioMember(req: Request, res: Response): Promise
 }
 
 export async function removeScenarioMember(req: Request, res: Response): Promise<void> {
-    const currentUserId = getUserId(req);
+    const { id: currentUserId, systemRole } = getUser(req);
     const { scenarioId, userId } = memberParamsSchema.parse(req.params);
 
     const result = await membershipService.removeScenarioMember(
-        currentUserId, scenarioId, userId,
+        currentUserId, systemRole, scenarioId, userId,
     );
 
     const response: ApiResponse<{ userId: string }> = {

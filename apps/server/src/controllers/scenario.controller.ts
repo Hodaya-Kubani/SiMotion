@@ -7,13 +7,14 @@ import {
     scenarioParamsSchema,
     updateScenarioSchema,
     type ApiResponse,
+    type User,
     type ScenarioResponse,
 } from "@simotion/shared";
 
 import { AppError } from "../common/errors/app-error.js";
 import * as scenarioService from "../services/scenario.service.js";
 
-function getUserId(req: Request): string {
+function getUser(req: Request): User {
     if (!req.user) {
         throw new AppError("Authentication required", {
             statusCode: 401,
@@ -21,14 +22,14 @@ function getUserId(req: Request): string {
         });
     }
 
-    return req.user.id;
+    return req.user;
 }
 
 export async function createScenario(
     req: Request,
     res: Response,
 ): Promise<void> {
-    const userId = getUserId(req);
+    const { id: userId } = getUser(req);
     const input = createScenarioSchema.parse(req.body);
 
     const scenario = await scenarioService.createScenario(userId, input);
@@ -46,10 +47,10 @@ export async function getScenarios(
     req: Request,
     res: Response,
 ): Promise<void> {
-    const userId = getUserId(req);
+    const { id: userId, systemRole } = getUser(req);
     const query = getScenariosQuerySchema.parse(req.query);
 
-    const scenarios = await scenarioService.getScenarios(userId, query);
+    const scenarios = await scenarioService.getScenarios(userId, systemRole, query);
 
     const response: ApiResponse<ScenarioResponse[]> = {
         success: true,
@@ -64,11 +65,12 @@ export async function getScenarioById(
     req: Request,
     res: Response,
 ): Promise<void> {
-    const userId = getUserId(req);
+    const { id: userId, systemRole } = getUser(req);
     const { scenarioId } = scenarioParamsSchema.parse(req.params);
 
     const scenario = await scenarioService.getScenarioById(
         userId,
+        systemRole,
         scenarioId,
     );
 
@@ -86,12 +88,13 @@ export async function updateScenario(
     req: Request,
     res: Response,
 ): Promise<void> {
-    const userId = getUserId(req);
+    const { id: userId, systemRole } = getUser(req);
     const { scenarioId } = scenarioParamsSchema.parse(req.params);
     const input = updateScenarioSchema.parse(req.body);
 
     const scenario = await scenarioService.updateScenario(
         userId,
+        systemRole,
         scenarioId,
         input,
     );

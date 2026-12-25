@@ -4,6 +4,7 @@ import {
     AccountStatus,
     ApiErrorCode,
     ScenarioRole,
+    SystemRole,
     type AddScenarioMemberInput,
     type UpdateScenarioMemberInput,
     type ScenarioMember,
@@ -21,12 +22,13 @@ import { getScenarioById } from "./scenario.service.js";
 
 async function requireScenarioOwner(
     currentUserId: string,
+    systemRole: SystemRole,
     scenarioId: string,
 ): Promise<void> {
-    const scenario = await getScenarioById(currentUserId, scenarioId);
+    const scenario = await getScenarioById(currentUserId, systemRole, scenarioId);
 
-    if (scenario.myRole !== ScenarioRole.OWNER) {
-        throw new ForbiddenError("Only the scenario owner can manage members");
+    if (systemRole !== SystemRole.ADMIN && scenario.myRole !== ScenarioRole.OWNER) {
+        throw new ForbiddenError("Only the scenario owner or an administrator can manage members");
     }
 }
 
@@ -48,9 +50,10 @@ async function requireEditableMember(userId: string, scenarioId: string) {
 
 export async function getScenarioMembers(
     currentUserId: string,
+    systemRole: SystemRole,
     scenarioId: string,
 ): Promise<ScenarioMember[]> {
-    await getScenarioById(currentUserId, scenarioId);
+    await getScenarioById(currentUserId, systemRole, scenarioId);
 
     const memberships =
         await scenarioMembershipRepository.findByScenarioId(scenarioId);
@@ -74,10 +77,11 @@ export async function getScenarioMembers(
 
 export async function addScenarioMember(
     currentUserId: string,
+    systemRole: SystemRole,
     scenarioId: string,
     input: AddScenarioMemberInput,
 ): Promise<ScenarioMember> {
-    await requireScenarioOwner(currentUserId, scenarioId);
+    await requireScenarioOwner(currentUserId, systemRole, scenarioId);
 
     const user = await userRepository.findByEmail(input.email);
 
@@ -116,11 +120,12 @@ export async function addScenarioMember(
 
 export async function updateScenarioMember(
     currentUserId: string,
+    systemRole: SystemRole,
     scenarioId: string,
     userId: string,
     input: UpdateScenarioMemberInput,
 ): Promise<ScenarioMember> {
-    await requireScenarioOwner(currentUserId, scenarioId);
+    await requireScenarioOwner(currentUserId, systemRole, scenarioId);
     await requireEditableMember(userId, scenarioId);
 
     const user = await userRepository.findById(userId);
@@ -142,10 +147,11 @@ export async function updateScenarioMember(
 
 export async function removeScenarioMember(
     currentUserId: string,
+    systemRole: SystemRole,
     scenarioId: string,
     userId: string,
 ): Promise<{ userId: string }> {
-    await requireScenarioOwner(currentUserId, scenarioId);
+    await requireScenarioOwner(currentUserId, systemRole, scenarioId);
     await requireEditableMember(userId, scenarioId);
 
     const deleted = await scenarioMembershipRepository.deleteByUserAndScenario(
