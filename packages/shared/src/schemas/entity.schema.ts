@@ -2,11 +2,13 @@ import { z } from 'zod';
 
 import { EntityCategory } from '../enums/entity-category.enum.js';
 import { EntityType } from '../enums/entity-type.enum.js';
+import { AreaType } from '../enums/area-type.enum.js';
 
 import {
   geoJsonGeometrySchema,
   geoJsonPointSchema,
   geoJsonPolygonSchema,
+  geoJsonLineStringSchema,
 } from './geojson.schema.js';
 
 // Base Entity
@@ -24,32 +26,31 @@ export const baseEntitySchema = z.object({
 
 // Geographic Entity
 
-export const geographicEntitySchema = baseEntitySchema
-  .extend({
+export const geographicEntitySchema = z.discriminatedUnion('type', [
+  baseEntitySchema.extend({
     category: z.literal(EntityCategory.GEOGRAPHIC),
     type: z.enum([
       EntityType.POLYGON,
-      EntityType.LINE,
       EntityType.CIRCLE,
-      EntityType.POINT,
     ]),
-  })
-  .refine(
-    ({ type, geometry }) =>
-      (
-        (type === EntityType.POLYGON ||
-          type === EntityType.CIRCLE) &&
-        geometry.type === 'Polygon'
-      ) ||
-      (type === EntityType.LINE &&
-        geometry.type === 'LineString') ||
-      (type === EntityType.POINT &&
-        geometry.type === 'Point'),
-    {
-      message: 'Geometry does not match geographic entity type',
-      path: ['geometry'],
-    },
-  );
+    geometry: geoJsonPolygonSchema,
+    areaType: z.enum(AreaType),
+  }),
+
+  baseEntitySchema.extend({
+    category: z.literal(EntityCategory.GEOGRAPHIC),
+    type: z.literal(EntityType.LINE),
+    geometry: geoJsonLineStringSchema,
+    areaType: z.never().optional(),
+  }),
+
+  baseEntitySchema.extend({
+    category: z.literal(EntityCategory.GEOGRAPHIC),
+    type: z.literal(EntityType.POINT),
+    geometry: geoJsonPointSchema,
+    areaType: z.never().optional(),
+  }),
+]);
 
 // Physical Entity Base
 
@@ -60,6 +61,7 @@ const physicalEntityBaseSchema = baseEntitySchema.extend({
     EntityCategory.MARITIME,
     EntityCategory.STATIC,
   ]),
+  areaType: z.never().optional(),
 });
 
 // Ground Entity

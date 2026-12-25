@@ -1,5 +1,4 @@
 //ריכוז כל המידע הנדרש לניהול הרצה אחת של הסימולציה בזיכרון.
-import type { Polygon } from 'geojson';
 import type { Anomaly } from '@simotion/shared';
 
 import type { RuntimeEntity } from './runtime-entity.js';
@@ -26,7 +25,6 @@ export interface RuntimeContext {
   anomalies: Anomaly[];
 
   nextEventIndex: number;
-  boundary: Polygon | null;
   activeConditions: Set<string>;
   timer: NodeJS.Timeout | null;
 }
@@ -71,7 +69,6 @@ export function createRuntimeContext(
 
     anomalies: [],
     nextEventIndex: 0,
-    boundary: input.scenario.boundary ? structuredClone(input.scenario.boundary) : null,
     activeConditions: new Set<string>(),
     timer: null,
   };

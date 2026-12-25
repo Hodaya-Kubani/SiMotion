@@ -5,6 +5,7 @@ import {
   EntityType,
   EntityEventType,
   SimulationRunStatus,
+  AreaType,
   type Entity,
   type EntityEvent,
 } from '@simotion/shared';
@@ -55,6 +56,7 @@ describe('Runtime models', () => {
     expect(entity.dirty).toBe(false);
     expect(entity.circularMotion).toBeNull();
     expect(entity.altitudeTransition).toBeNull();
+    expect(entity.areaType).toBeUndefined();
   });
 
   it('clones entity geometry independently', () => {
@@ -112,7 +114,6 @@ describe('Runtime models', () => {
     );
     expect(context.currentTimeMs).toBe(0);
     expect(context.entities.size).toBe(1);
-    expect(context.boundary).toBeNull();
 
     expect(context.events.map(event => event.id)).toEqual([
       'event-1',
@@ -167,7 +168,29 @@ describe('Runtime models', () => {
     expect(second.statistics.executedEvents).toBe(0);
     expect(second.activeConditions.size).toBe(0);
   });
-  it('initializes and clones scenario boundary', () => {
+
+  it('initializes and clones a scenario boundary entity', () => {
+    const boundary: Entity = {
+      id: 'boundary-1',
+      scenarioId: 'scenario-1',
+      name: 'Scenario boundary',
+      category: EntityCategory.GEOGRAPHIC,
+      type: EntityType.POLYGON,
+      areaType: AreaType.SCENARIO_BOUNDARY,
+      geometry: {
+        type: 'Polygon',
+        coordinates: [[
+          [34, 32],
+          [35, 32],
+          [35, 33],
+          [34, 33],
+          [34, 32],
+        ]],
+      },
+      createdBy: 'user-1',
+      version: 0,
+    };
+
     const input: SimulationInput = {
       run: {
         id: 'run-1',
@@ -177,29 +200,28 @@ describe('Runtime models', () => {
       scenario: {
         id: 'scenario-1',
         name: 'Test scenario',
-        boundary: {
-          type: 'Polygon',
-          coordinates: [[
-            [34, 32],
-            [35, 32],
-            [35, 33],
-            [34, 33],
-            [34, 32],
-          ]],
-        },
       },
-      entities: [makeEntity()],
+      entities: [makeEntity(), boundary],
       events: [],
     };
 
     const context = createRuntimeContext(input);
+    const runtimeBoundary = context.entities.get('boundary-1');
 
-    expect(context.boundary).toEqual(input.scenario.boundary);
-    expect(context.boundary).not.toBe(input.scenario.boundary);
+    expect(context.entities.size).toBe(2);
 
-    context.boundary!.coordinates[0]![0]![0] = 34.1;
+    expect(runtimeBoundary?.areaType)
+      .toBe(AreaType.SCENARIO_BOUNDARY);
 
-    expect(input.scenario.boundary?.coordinates[0]?.[0]?.[0])
-      .toBe(34);
+    expect(runtimeBoundary?.geometry).toEqual(boundary.geometry);
+    expect(runtimeBoundary?.geometry).not.toBe(boundary.geometry);
+
+    if (runtimeBoundary?.geometry.type !== 'Polygon') {
+      throw new Error('Expected polygon geometry');
+    }
+
+    runtimeBoundary.geometry.coordinates[0]![0]![0] = 34.1;
+
+    expect(boundary.geometry.coordinates[0]?.[0]?.[0]).toBe(34);
   });
 });
